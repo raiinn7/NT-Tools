@@ -4,7 +4,7 @@ Lern- und Übungstools für Natur und Technik (7. Klasse).
 
 | Kapitel | Inhalt |
 |---|---|
-| [Kapitel 1](kapitel-1/) | Naturwissenschaften erkunden – NT Lerntrainer |
+| [Kapitel 1](kapitel-1/) | Naturwissenschaften erkunden – NT Lerntrainer, NT Quiz Live |
 | [Kapitel 2](kapitel-2/) | – |
 | [Kapitel 3](kapitel-3/) | – |
 | [Kapitel 4](kapitel-4/) | – |

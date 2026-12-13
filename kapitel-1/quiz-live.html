@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NT Quiz Live</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdecec;
+  --k0:#d6203d;--k1:#1368ce;--k2:#b97d00;--k3:#26890c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:32px}
+.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px}
+.top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.big{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.big:hover{border-color:var(--acc)}
+.big b{display:block;font-size:21px;margin-bottom:4px}.big span{color:var(--muted);font-size:15px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.fld{display:block;font-weight:600;margin:14px 0 6px}
+input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:20px}
+.err{color:var(--bad);margin-top:12px;min-height:1.4em}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--acc2);border-radius:999px;padding:6px 12px;font-weight:600}
+.chip.off{opacity:.45}
+.chip button{border:0;background:none;padding:0 2px;color:var(--muted);font-size:16px;line-height:1}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:#fff;cursor:pointer}
+.opt.on{border-color:var(--acc);background:var(--acc2)}
+.opt input{margin-top:4px}
+.opt b{display:block}.opt span{color:var(--muted);font-size:14px}
+.code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
+.lobby{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+@media (max-width:820px){.lobby{grid-template-columns:1fr}.code{font-size:48px}}
+.tops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
+.sel{padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit}
+/* Rennen */
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(140px,280px) 1fr 80px;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:21px}
+.bar .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .nm small{display:block;font-weight:400;color:var(--muted);font-size:15px;white-space:normal}
+.track{height:28px;background:#e9efed;border-radius:11px;overflow:hidden}
+.fill{height:100%;border-radius:11px;transition:width .35s}
+.bar .n{font-weight:700;text-align:right}
+.bar.off{opacity:.5}
+.prompt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:22px;font-size:24px;font-weight:600;text-align:center;margin:12px 0 16px;min-height:96px;display:flex;align-items:center;justify-content:center}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.term{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:19px;font-weight:600;min-height:64px}
+.term:hover:not(:disabled){border-color:var(--acc)}
+.term:disabled{opacity:.5;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:50%;background:#dfe7e4}
+.dot.on{background:var(--ok)}
+.team{display:inline-flex;align-items:center;gap:8px;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+.flash{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:min(720px,92vw);padding:14px 20px;border-radius:12px;font-weight:700;font-size:18px;box-shadow:0 6px 24px rgba(0,0,0,.15);z-index:9;text-align:center}
+.flash.ok{background:var(--okbg);color:var(--ok);border:2px solid var(--ok)}
+.flash.bad{background:var(--badbg);color:var(--bad);border:2px solid var(--bad)}
+.center{text-align:center}
+.huge{font-size:56px;font-weight:800;line-height:1.1}
+.splash{max-width:640px;margin:40px auto;text-align:center}
+.splash .emo{font-size:72px}
+/* Blitz-Quiz */
+.kq{font-size:30px;font-weight:700;text-align:center;background:#fff;border-radius:16px;padding:26px;border:1px solid var(--line);margin-bottom:16px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ktile{display:flex;align-items:center;gap:14px;color:#fff;border:0;border-radius:14px;padding:20px;font-size:24px;font-weight:700;text-align:left;min-height:96px}
+.ktile .sh{font-size:30px;width:34px;text-align:center;flex:none}
+.ktile .cnt{margin-left:auto;font-size:22px;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 10px}
+.ktile.dim{opacity:.3}
+.ktile.right{outline:5px solid #1d2b2a;outline-offset:-5px}
+.k0{background:var(--k0)}.k1{background:var(--k1)}.k2{background:var(--k2)}.k3{background:var(--k3)}
+.kmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.timer{width:72px;height:72px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.tbar{height:10px;background:#e1e8e6;border-radius:5px;overflow:hidden;margin-bottom:14px}
+.tbar div{height:100%;background:var(--acc)}
+.board{max-width:640px;margin:0 auto}
+.brow{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:8px;font-size:21px;font-weight:700}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:24px 0}
+.pod{width:180px;text-align:center}
+.pod .blk{border-radius:12px 12px 0 0;color:#fff;font-size:34px;font-weight:800;display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.pod .who{font-weight:700;font-size:20px;margin-bottom:6px;overflow-wrap:anywhere}
+.res{border-radius:16px;padding:30px;text-align:center;color:#fff;margin-top:20px}
+.res.ok{background:var(--ok)}.res.bad{background:var(--bad)}.res.none{background:#6c7a78}
+.foot{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+.banner{background:#fff4d6;border:1px solid #e8c766;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+@media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+'use strict';
+const VERSION = 'V1';
+const PREFIX = 'nttools-k1-quiz-';
+
+/* ---------- Inhalte Kapitel 1 ---------- */
+const TOPICS = { mik: 'Mikroskop', ver: 'Gesamtvergrösserung', exp: 'Experimentierprozess', sam: 'Samen und Keimung', erf: 'Entdeckungen und Fachbereiche' };
+const CARDS = [
+  { t: 'mik', q: 'Durch diese Linse schaust du ins Mikroskop hinein.', a: 'Okular' },
+  { t: 'mik', q: 'Durch Drehen wählst du damit ein anderes Objektiv aus.', a: 'Objektivrevolver' },
+  { t: 'mik', q: 'Sie sitzen am Revolver und vergrössern 4×, 10× oder 40×.', a: 'Objektive' },
+  { t: 'mik', q: 'Darauf legst du den Objektträger.', a: 'Objekttisch' },
+  { t: 'mik', q: 'Damit stellst du ein, wie stark das Präparat von unten durchleuchtet wird.', a: 'Blende' },
+  { t: 'mik', q: 'Mit diesem grossen Rad stellst du das Bild grob scharf.', a: 'Grobtrieb' },
+  { t: 'mik', q: 'Mit diesem kleinen Rad stellst du das Bild genau scharf.', a: 'Feintrieb' },
+  { t: 'mik', q: 'Sie beleuchtet das Präparat von unten.', a: 'Lampe' },
+  { t: 'ver', q: 'Okular 10× und Objektiv 4×: Wie gross ist die Gesamtvergrösserung?', a: '40×' },
+  { t: 'ver', q: 'Okular 10× und Objektiv 10×: Wie gross ist die Gesamtvergrösserung?', a: '100×' },
+  { t: 'ver', q: 'Okular 10× und Objektiv 40×: Wie gross ist die Gesamtvergrösserung?', a: '400×' },
+  { t: 'ver', q: 'Okular 15× und Objektiv 4×: Wie gross ist die Gesamtvergrösserung?', a: '60×' },
+  { t: 'ver', q: 'Okular 15× und Objektiv 10×: Wie gross ist die Gesamtvergrösserung?', a: '150×' },
+  { t: 'ver', q: 'Okular 15× und Objektiv 40×: Wie gross ist die Gesamtvergrösserung?', a: '600×' },
+  { t: 'ver', q: 'Okularvergrösserung · Objektivvergrösserung = ?', a: 'Gesamtvergrösserung' },
+  { t: 'ver', q: 'Mit diesem Objektiv beginnst du beim Scharfstellen immer.', a: 'Objektiv 4×' },
+  { t: 'exp', q: 'Am Anfang steht eine Forschungsfrage.', a: 'Fragen stellen' },
+  { t: 'exp', q: 'Du überlegst, was beim Experiment herauskommen könnte.', a: 'Vermutungen sammeln' },
+  { t: 'exp', q: 'Du legst fest, welches Material du brauchst und wie du vorgehst.', a: 'Experimente planen' },
+  { t: 'exp', q: 'Du machst das Experiment und beobachtest genau.', a: 'Experimente durchführen' },
+  { t: 'exp', q: 'Du ordnest deine Beobachtungen und Messungen.', a: 'Experimente auswerten' },
+  { t: 'exp', q: 'Du tauschst deine Ergebnisse mit anderen aus.', a: 'Ergebnisse diskutieren' },
+  { t: 'exp', q: 'Aus den Ergebnissen entstehen neue Fragen.', a: 'Über Ergebnisse nachdenken' },
+  { t: 'exp', q: 'Hier schreibst du Frage, Vermutung, Beobachtung und Ergebnis auf.', a: 'Protokoll' },
+  { t: 'sam', q: 'Der Samen nimmt Wasser auf und wird grösser.', a: 'Quellung' },
+  { t: 'sam', q: 'Die kleine Pflanze im Samen beginnt zu wachsen.', a: 'Keimung' },
+  { t: 'sam', q: 'Sie schützt den Samen von aussen.', a: 'Samenhaut' },
+  { t: 'sam', q: 'Sie versorgen die junge Pflanze mit Nährstoffen.', a: 'Keimblätter' },
+  { t: 'sam', q: 'Sie wächst bei der Keimung als Erstes und zeigt nach unten.', a: 'Wurzel' },
+  { t: 'sam', q: 'Er wächst nach der Wurzel nach oben.', a: 'Spross' },
+  { t: 'sam', q: 'Die ersten richtigen grünen Blätter der jungen Pflanze.', a: 'Laubblätter' },
+  { t: 'sam', q: 'Das braucht ein Samen, damit er quellen kann.', a: 'Wasser' },
+  { t: 'erf', q: 'Er entdeckte durch Zufall das Penicillin.', a: 'Alexander Fleming' },
+  { t: 'erf', q: 'Das erste Antibiotikum: Es tötet Bakterien.', a: 'Penicillin' },
+  { t: 'erf', q: 'Er wuchs in Flemings Schälchen und tötete die Bakterien.', a: 'Schimmelpilz' },
+  { t: 'erf', q: 'Dieser Fachbereich erforscht Lebewesen.', a: 'Biologie' },
+  { t: 'erf', q: 'Dieser Fachbereich erforscht Stoffe und wie sie sich verändern.', a: 'Chemie' },
+  { t: 'erf', q: 'Dieser Fachbereich erforscht Kräfte, Licht, Strom und Wärme.', a: 'Physik' },
+  { t: 'erf', q: 'Damit kannst du Zellen und Bakterien sehen.', a: 'Mikroskop' },
+  { t: 'erf', q: 'Sie vergrössert nur wenig und hat keine eigene Lampe.', a: 'Lupe' },
+];
+const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#b98900'],
+  ['Igel', '🦔', '#8d5e43'], ['Panda', '🐼', '#495057'], ['Koala', '🐨', '#4c62d6'], ['Tiger', '🐯', '#e8590c'], ['Pinguin', '🐧', '#0b7285']];
+const SHAPES = ['▲', '◆', '●', '■'];
+
+/* ---------- Hilfen ---------- */
+const app = document.getElementById('app');
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(...nodes) { app.replaceChildren(...nodes.flat().filter(n => n != null && n !== false)); window.scrollTo(0, 0); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(CARDS[i].t)); }
+function optsFor(id) { // richtige Antwort + 3 Ablenker, wenn möglich aus dem gleichen Thema
+  const same = shuffle(CARDS.map((c, i) => i).filter(i => i !== id && CARDS[i].t === CARDS[id].t));
+  const other = shuffle(CARDS.map((c, i) => i).filter(i => i !== id && CARDS[i].t !== CARDS[id].t));
+  return shuffle([id, ...same.concat(other).slice(0, 3)]);
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function peerOpts() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('peerhost')) return { host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: q.get('peerpath') || '/', secure: q.get('peersecure') === '1', debug: 1 };
+  return { debug: 1 };
+}
+function topbar(onBack, title) {
+  return h('div', { class: 'top' }, onBack ? h('button', { class: 'back', onclick: onBack }, '← Zurück') : null, h('span', { class: 'ttl' }, title || 'NT Quiz Live'));
+}
+function topicPicker(set, onChange) {
+  return h('div', { class: 'tops' }, Object.entries(TOPICS).map(([k, v]) => {
+    const cb = h('input', { type: 'checkbox', checked: set.has(k) });
+    cb.addEventListener('change', () => { cb.checked ? set.add(k) : set.delete(k); onChange && onChange(); });
+    return h('label', null, cb, v);
+  }));
+}
+let flashTimer = null;
+function flash(ok, text, ms) {
+  document.querySelectorAll('.flash').forEach(e => e.remove());
+  const f = h('div', { class: 'flash ' + (ok ? 'ok' : 'bad') }, text); document.body.append(f);
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => f.remove(), ms || 1200);
+}
+function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+/* ---------- Startseite ---------- */
+function home() {
+  show(
+    h('div', { class: 'top' }, h('a', { class: 'back', href: './', style: 'color:var(--acc);text-decoration:none;font-size:15px' }, '← Kapitel 1'), h('span', { class: 'ttl' }, 'Kapitel 1 · Naturwissenschaften erkunden')),
+    h('h1', null, 'NT Quiz Live'),
+    h('p', { class: 'sub' }, 'Spielt zusammen in der Klasse oder übe alleine.'),
+    h('div', { class: 'grid3' },
+      h('button', { class: 'big', onclick: joinScreen }, h('b', null, '🎮 Spiel beitreten'), h('span', null, 'Gib den Code vom Beamer und deinen Vornamen ein.')),
+      h('button', { class: 'big', onclick: soloSetup }, h('b', null, '🏃 Alleine üben'), h('span', null, 'Schaffst du 12 richtige Antworten hintereinander? Ein Fehler und du beginnst von vorne.')),
+      h('button', { class: 'big', onclick: hostSetup }, h('b', null, '🖥️ Spiel leiten'), h('span', null, 'Für die Lehrperson: Spiel am Beamer starten.'))),
+    h('p', { class: 'foot' }, 'NT Quiz Live ' + VERSION));
+}
+
+/* =====================================================================
+   ALLEINE ÜBEN
+   ===================================================================== */
+const SOLO = { topics: new Set(Object.keys(TOPICS)) };
+function soloSetup() {
+  const go = h('button', { class: 'btn', onclick: soloStart }, 'Los geht’s');
+  const upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; };
+  const key = 'ntquiz-best-' + [...SOLO.topics].sort().join(',');
+  const best = local(key);
+  show(topbar(home, 'Alleine üben'),
+    h('h1', null, 'Alleine üben'),
+    h('p', { class: 'sub' }, 'Beantworte 12 Fragen hintereinander richtig.\nBei einem Fehler beginnst du wieder bei 0.'),
+    h('div', { class: 'card' }, h('h2', null, 'Themen'), topicPicker(SOLO.topics, upd),
+      best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null,
+      h('div', { class: 'row', style: 'margin-top:10px' }, go)));
+  upd();
+}
+function soloStart() {
+  const pool = shuffle(idsFor(SOLO.topics)).slice(0, 12);
+  Object.assign(SOLO, { pool, total: pool.length, order: shuffle(pool), pos: 0, start: Date.now(), lock: false, misses: 0 });
+  soloRender();
+}
+function soloRender() {
+  const S = SOLO;
+  if (S.pos >= S.total) {
+    const ms = Date.now() - S.start, key = 'ntquiz-best-' + [...S.topics].sort().join(','), best = local(key);
+    const rec = !best || ms < best; if (rec) local(key, ms);
+    return show(topbar(home, 'Alleine üben'), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '🏆'), h('div', { class: 'huge' }, 'Geschafft!'),
+      h('p', { style: 'font-size:22px' }, 'Deine Zeit: ' + fmtTime(ms) + (rec ? ' – neue Bestzeit!' : ' (Bestzeit ' + fmtTime(best) + ')')),
+      h('p', { class: 'muted' }, 'Zurück auf 0 musstest du ' + S.misses + '-mal.'),
+      h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn', onclick: soloStart }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: soloSetup }, 'Themen wählen'))));
+  }
+  const id = S.order[S.pos], opts = optsFor(id);
+  const btns = opts.map(o => h('button', { class: 'term', onclick: () => {
+    if (S.lock) return;
+    if (o === id) { S.pos++; flash(true, 'Richtig!', 600); soloRender(); }
+    else { S.lock = true; S.misses++; btns.forEach(b => b.disabled = true); flash(false, 'Falsch! Richtig war «' + CARDS[id].a + '». Zurück auf 0!', 2200);
+      setTimeout(() => { S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, 2200); }
+  } }, CARDS[o].a));
+  show(topbar(soloSetup, 'Alleine üben'),
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)),
+    h('div', { class: 'prompt' }, CARDS[id].q), h('div', { class: 'terms' }, btns));
+}
+
+/* =====================================================================
+   LEHRPERSON (Host)
+   ===================================================================== */
+const H = { peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Set(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
+function send(p, msg) { if (p && p.conn && p.conn.open) { try { p.conn.send(msg); } catch (e) { } } }
+function online() { return [...H.players.values()].filter(p => p.online); }
+function joinUrl() { return location.href.split('?')[0].split('#')[0]; }
+
+function hostSetup() {
+  if (!H.peer) hostConnect();
+  H.phase = 'lobby'; hostLobby();
+}
+function hostConnect() {
+  H.code = String(Math.floor(10000 + Math.random() * 90000)); H.ready = false; H.err = null;
+  if (typeof Peer === 'undefined') { H.err = 'Die Verbindungs-Bibliothek konnte nicht geladen werden (Internet oder Schulnetz?).'; return; }
+  const peer = new Peer(PREFIX + H.code, peerOpts()); H.peer = peer;
+  peer.on('open', () => { H.ready = true; H.err = null; H.render && H.render(); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); H.peer = null; hostConnect(); return; }
+    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { H.err = 'Keine Verbindung zum Spielserver. Ich versuche es weiter …'; H.render && H.render(); setTimeout(() => { if (peer.disconnected && !peer.destroyed) peer.reconnect(); }, 3000); return; }
+    if (e.type !== 'peer-unavailable') { H.err = 'Verbindungsfehler: ' + e.type; H.render && H.render(); }
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
+  peer.on('connection', conn => {
+    conn.on('data', d => hostData(conn, d));
+    conn.on('close', () => hostClose(conn));
+    conn.on('error', () => hostClose(conn));
+  });
+  window.addEventListener('beforeunload', e => { if (H.players.size) { e.preventDefault(); e.returnValue = ''; } });
+}
+function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
+function uniqueName(n, cid) {
+  const taken = new Set([...H.players.values()].filter(p => p.cid !== cid).map(p => p.name.toLowerCase()));
+  if (!taken.has(n.toLowerCase())) return n;
+  for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
+    if (H.kicked.has(cid)) { try { conn.send({ t: 'kicked' }); } catch (e) { } return; }
+    let p = H.players.get(cid);
+    if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), conn, online: true, inGame: false, unit: null, kscore: 0, kres: null }; H.players.set(cid, p); }
+    else { if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } } p.conn = conn; p.online = true; }
+    conn._cid = cid;
+    if (H.phase === 'kahoot' && !p.inGame && H.K && H.K.phase !== 'end') { p.inGame = true; p.kscore = 0; }
+    send(p, { t: 'hello', name: p.name });
+    if (p.unit && H.G && H.G.team && !H.G.over) { rebalance(p.unit); broadcastUnit(p.unit); }
+    else sync(p);
+    refresh(); return;
+  }
+  const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
+  if (d.t === 'pick') racePick(p, d);
+  else if (d.t === 'kans') kAnswer(p, d);
+}
+function hostClose(conn) {
+  const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
+  p.online = false;
+  if (p.unit && H.G && H.G.team && !H.G.over) { rebalance(p.unit); broadcastUnit(p.unit); }
+  if (H.phase === 'kahoot' && H.K && H.K.phase === 'q') kMaybeReveal();
+  refresh();
+}
+function refresh() { H.render && H.render(); }
+function sync(p) {
+  if (H.phase === 'lobby') return send(p, { t: 'lobby' });
+  if (H.phase === 'race') return p.unit ? send(p, unitMsg(p.unit, p.cid)) : send(p, { t: 'wait' });
+  if (H.phase === 'kahoot') {
+    const K = H.K; if (!p.inGame) return send(p, { t: 'wait' });
+    if (K.phase === 'q') return send(p, K.answers.has(p.cid) ? { t: 'kwait' } : kqMsg());
+    if (K.phase === 'end') return send(p, kEndMsg(p));
+    return send(p, p.kres || { t: 'kwait' });
+  }
+}
+function broadcastAll() { H.players.forEach(p => sync(p)); }
+
+/* ----- Lobby ----- */
+function hostLobby() {
+  H.render = hostLobby;
+  const list = online();
+  const ids = idsFor(H.topics);
+  const start = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 28px', onclick: startGame, disabled: !H.ready || !list.length || ids.length < 4 }, 'Spiel starten');
+  const modes = [['team', '👥 Team-Rennen', 'Zufällige Teams. Die Antworten sind auf die Laptops im Team verteilt – redet miteinander! Ein Fehler: das Team beginnt bei 0.'],
+    ['solo', '🏃 Einzel-Rennen', 'Alle spielen für sich. Wer zuerst 12 richtige Antworten hintereinander hat, gewinnt.'],
+    ['kahoot', '⚡ Blitz-Quiz', 'Alle beantworten die gleiche Frage mit 4 Antworten. Schnelle richtige Antworten geben mehr Punkte.']];
+  const modeBox = h('div', null, modes.map(([k, t, s]) => {
+    const r = h('input', { type: 'radio', name: 'mode', checked: H.mode === k });
+    r.addEventListener('change', () => { H.mode = k; hostLobby(); });
+    return h('label', { class: 'opt' + (H.mode === k ? ' on' : '') }, r, h('div', null, h('b', null, t), h('span', null, s)));
+  }));
+  const kopts = H.mode === 'kahoot' ? h('div', { class: 'row', style: 'margin-top:6px' },
+    h('label', null, 'Fragen: ', sel([5, 10, 15, 20], H.nq, v => { H.nq = v; })),
+    h('label', null, 'Zeit pro Frage: ', sel([10, 20, 30], H.dur, v => { H.dur = v; }, ' s'))) : null;
+  show(topbar(() => { H.render = null; home(); }, 'Spiel leiten'),
+    H.err ? h('div', { class: 'banner' }, H.err) : null,
+    h('div', { class: 'lobby' },
+      h('div', { class: 'card' },
+        h('div', { class: 'muted' }, 'Spiel beitreten mit dem Code'),
+        h('div', { class: 'code' }, H.ready ? H.code : '…'),
+        h('p', { class: 'muted', style: 'overflow-wrap:anywhere' }, 'Seite öffnen: ', h('b', null, joinUrl()), h('br'), '→ «Spiel beitreten» → Code und Vorname eingeben'),
+        h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
+        list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
+          h('button', { title: 'Entfernen', onclick: () => { H.kicked.add(p.cid); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
+          : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.')),
+      h('div', { class: 'card' },
+        h('h2', null, 'Spielart'), modeBox, kopts,
+        h('h2', { style: 'margin-top:14px' }, 'Themen'), topicPicker(H.topics, hostLobby),
+        ids.length < 4 ? h('p', { class: 'err' }, 'Wähle mindestens ein Thema.') : null,
+        h('div', { class: 'row', style: 'margin-top:14px' }, start))),
+    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. NT Quiz Live ' + VERSION));
+}
+function sel(vals, cur, on, suf) {
+  const s = h('select', { class: 'sel' }, vals.map(v => h('option', { value: v, selected: v === cur }, v + (suf || ''))));
+  s.addEventListener('change', () => on(+s.value)); return s;
+}
+function toLobby() {
+  if (H.K && H.K.timer) clearInterval(H.K.timer);
+  H.phase = 'lobby'; H.G = null; H.K = null;
+  H.players.forEach(p => { p.inGame = false; p.unit = null; p.kres = null; });
+  broadcastAll(); hostLobby();
+}
+function startGame() {
+  const ps = online(); if (!ps.length) return;
+  H.players.forEach(p => { p.inGame = false; p.unit = null; p.kres = null; });
+  ps.forEach(p => p.inGame = true);
+  if (H.mode === 'kahoot') startKahoot(); else startRace(ps, H.mode === 'team');
+}
+
+/* ----- Rennen (Team / Einzel) ----- */
+function makeGroups(cids) {
+  const n = cids.length, k = Math.max(1, Math.round(n / 3.5)), g = Array.from({ length: k }, () => []);
+  cids.forEach((c, i) => g[i % k].push(c)); return g;
+}
+function startRace(ps, team) {
+  const pool = shuffle(idsFor(H.topics)).slice(0, 12);
+  const groups = team ? makeGroups(shuffle(ps.map(p => p.cid))) : ps.map(p => [p.cid]);
+  const G = { team, pool, total: pool.length, over: false, started: !team, finish: [], units: [] };
+  H.G = G;
+  G.units = groups.map((g, i) => {
+    const tm = TEAMS[i % TEAMS.length];
+    const u = { i, name: team ? 'Team ' + tm[0] + (i >= TEAMS.length ? ' ' + (Math.floor(i / TEAMS.length) + 1) : '') : H.players.get(g[0]).name,
+      emoji: team ? tm[1] : '🏃', color: team ? tm[2] : '#1f6f78', members: g, order: shuffle(pool), pos: 0, seq: 0, terms: new Map(), opts: null, lockUntil: 0, flash: null, done: false };
+    g.forEach(c => H.players.get(c).unit = u);
+    if (team) rebalance(u); else u.opts = optsFor(u.order[0]);
+    return u;
+  });
+  H.phase = 'race'; broadcastAll(); hostRace();
+}
+function rebalance(u) {
+  const on = u.members.filter(c => { const p = H.players.get(c); return p && p.online; });
+  if (!on.length) return;
+  const terms = shuffle(H.G.pool); u.terms = new Map(on.map(c => [c, []]));
+  terms.forEach((id, i) => u.terms.get(on[i % on.length]).push(id));
+}
+function ranking() {
+  const G = H.G;
+  return G.units.slice().sort((a, b) => {
+    const fa = G.finish.indexOf(a), fb = G.finish.indexOf(b);
+    if (fa !== -1 || fb !== -1) return (fa === -1 ? 99 : fa) - (fb === -1 ? 99 : fb);
+    return b.pos - a.pos;
+  });
+}
+function unitMsg(u, cid) {
+  const G = H.G, cur = u.order[u.pos];
+  const terms = G.team ? (u.terms.get(cid) || []) : (u.opts || []);
+  const m = { t: 'race', team: G.team, started: G.started, uname: u.name, emoji: u.emoji, color: u.color,
+    mates: u.members.map(c => (H.players.get(c) || {}).name).filter(Boolean),
+    prompt: u.done || G.over ? '' : CARDS[cur].q, terms: terms.map(id => ({ id, a: CARDS[id].a })), pos: u.pos, total: G.total, seq: u.seq,
+    lockMs: Math.max(0, u.lockUntil - Date.now()), flash: u.flash, over: G.over };
+  if (G.over) { const r = ranking(); m.place = r.indexOf(u) + 1; m.n = r.length; m.results = r.slice(0, 10).map(x => ({ name: x.name, emoji: x.emoji, pos: x.pos })); }
+  return m;
+}
+function broadcastUnit(u) { u.members.forEach(c => { const p = H.players.get(c); if (p) send(p, unitMsg(u, c)); }); refresh(); }
+function racePick(p, d) {
+  const G = H.G, u = p.unit;
+  if (H.phase !== 'race' || !G || !G.started || G.over || !u || u.done) return;
+  if (d.seq !== u.seq || Date.now() < u.lockUntil) return;
+  const cur = u.order[u.pos], a = +d.a;
+  if (a === cur) {
+    u.pos++; u.seq++; u.flash = { id: Math.random(), ok: true, text: G.team ? p.name + ': richtig!' : 'Richtig!' };
+    if (u.pos >= G.total) { u.done = true; G.finish.push(u); return endRace(); }
+    if (!G.team) u.opts = optsFor(u.order[u.pos]);
+    broadcastUnit(u);
+  } else {
+    let text;
+    if (G.team) {
+      const holder = [...u.terms].find(([c, l]) => l.includes(cur));
+      text = p.name + ' hat «' + (CARDS[a] ? CARDS[a].a : '?') + '» gewählt. Richtig war «' + CARDS[cur].a + '»' + (holder ? ' – das hatte ' + H.players.get(holder[0]).name : '') + '. Zurück auf 0!';
+    } else text = 'Falsch! Richtig war «' + CARDS[cur].a + '». Zurück auf 0!';
+    u.pos = 0; u.order = shuffle(G.pool); u.seq++; u.lockUntil = Date.now() + 2500; u.flash = { id: Math.random(), ok: false, text };
+    if (!G.team) u.opts = optsFor(u.order[0]);
+    broadcastUnit(u);
+    setTimeout(() => { if (H.G === G && !G.over) broadcastUnit(u); }, 2600);
+  }
+}
+function endRace() { const G = H.G; if (!G) return; G.over = true; G.units.forEach(u => broadcastUnit(u)); hostRace(); }
+function hostRace() {
+  H.render = hostRace;
+  const G = H.G;
+  const head = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:14px' },
+    h('h1', { style: 'margin:0' }, G.team ? '👥 Team-Rennen' : '🏃 Einzel-Rennen'),
+    h('div', { class: 'row' }, G.over ? [h('button', { class: 'btn', onclick: startGame }, G.team ? 'Nochmals (neue Teams)' : 'Nochmals'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')]
+      : G.started ? h('button', { class: 'btn ghost', onclick: endRace }, 'Rennen beenden') : null));
+  if (!G.started) {
+    return show(topbar(toLobby, 'Spiel leiten'), head,
+      h('p', { class: 'sub', style: 'font-size:20px' }, 'Setzt euch im Team zusammen. Wenn alle bereit sind, startet das Rennen.'),
+      h('div', { class: 'grid3' }, G.units.map(u => h('div', { class: 'card', style: 'border-top:6px solid ' + u.color },
+        h('h2', null, u.emoji + ' ' + u.name), h('div', { class: 'chips' }, u.members.map(c => { const p = H.players.get(c); return h('span', { class: 'chip' + (p.online ? '' : ' off') }, p.name); }))))),
+      h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn', style: 'font-size:22px;padding:16px 34px', onclick: () => { G.started = true; G.units.forEach(u => broadcastUnit(u)); hostRace(); } }, 'Rennen starten')));
+  }
+  const units = G.over ? ranking() : (G.team ? G.units : G.units.slice().sort((a, b) => b.pos - a.pos));
+  const winner = G.finish[0];
+  show(topbar(toLobby, 'Spiel leiten'), head,
+    G.over ? h('div', { class: 'card center', style: 'margin-bottom:14px;border-color:' + (winner ? winner.color : 'var(--line)') },
+      winner ? [h('div', { style: 'font-size:60px' }, winner.emoji), h('div', { class: 'huge' }, winner.name + ' gewinnt!')] : h('div', { class: 'huge' }, 'Rennen beendet')) : null,
+    h('div', { class: 'bars' }, units.map((u, i) => h('div', { class: 'bar' },
+      h('div', { class: 'nm' }, (G.over ? (i + 1) + '. ' : '') + u.emoji + ' ' + u.name, G.team ? h('small', null, u.members.map(c => H.players.get(c).name).join(', ')) : null),
+      h('div', { class: 'track' }, h('div', { class: 'fill', style: 'width:' + (100 * u.pos / G.total) + '%;background:' + u.color })),
+      h('div', { class: 'n' }, u.pos + '/' + G.total)))));
+}
+
+/* ----- Blitz-Quiz ----- */
+function startKahoot() {
+  const ids = shuffle(idsFor(H.topics)).slice(0, H.nq);
+  H.players.forEach(p => { p.kscore = 0; p.kres = null; });
+  H.K = { qs: ids.map(id => { const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null };
+  H.phase = 'kahoot'; kNext();
+}
+function kPlayers() { return [...H.players.values()].filter(p => p.inGame); }
+function kqMsg() {
+  const K = H.K, q = K.qs[K.i];
+  return { t: 'kq', i: K.i, n: K.qs.length, prompt: CARDS[q.id].q, opts: q.opts.map(id => CARDS[id].a), left: Math.max(0, K.dur * 1000 - (Date.now() - K.start)), dur: K.dur * 1000 };
+}
+function kNext() {
+  const K = H.K; K.i++;
+  if (K.i >= K.qs.length) return kEnd();
+  K.phase = 'q'; K.start = Date.now(); K.answers = new Map();
+  kPlayers().forEach(p => { p.kres = null; send(p, kqMsg()); });
+  clearInterval(K.timer);
+  K.timer = setInterval(() => { if (Date.now() - K.start >= K.dur * 1000) kReveal(); else kTick(); }, 200);
+  hostKahoot();
+}
+function kAnswer(p, d) {
+  const K = H.K;
+  if (H.phase !== 'kahoot' || !K || K.phase !== 'q' || !p.inGame || K.answers.has(p.cid) || d.i !== K.i) return;
+  const c = +d.c; if (!(c >= 0 && c < 4)) return;
+  const q = K.qs[K.i], ms = Date.now() - K.start, ok = c === q.correct;
+  const pts = ok ? Math.round(1000 * (1 - 0.5 * Math.min(1, ms / (K.dur * 1000)))) : 0;
+  p.kscore += pts; K.answers.set(p.cid, { c, ok, pts });
+  send(p, { t: 'kwait' }); kTick(); kMaybeReveal();
+}
+function kMaybeReveal() { const K = H.K, on = kPlayers().filter(p => p.online); if (on.length && on.every(p => K.answers.has(p.cid))) kReveal(); }
+function kRanked() { return kPlayers().sort((a, b) => b.kscore - a.kscore); }
+function kReveal() {
+  const K = H.K; if (K.phase !== 'q') return;
+  clearInterval(K.timer); K.phase = 'reveal';
+  const r = kRanked(), q = K.qs[K.i];
+  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: CARDS[q.id].a, last: K.i === K.qs.length - 1 }; send(p, p.kres); });
+  hostKahoot();
+}
+function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
+function kEnd() { const K = H.K; clearInterval(K.timer); K.phase = 'end'; kPlayers().forEach(p => send(p, kEndMsg(p))); hostKahoot(); }
+function kTick() {
+  const K = H.K, t = document.getElementById('ktime'), a = document.getElementById('kans'), b = document.getElementById('kbar');
+  if (!t) return; const left = Math.max(0, K.dur * 1000 - (Date.now() - K.start));
+  t.textContent = Math.ceil(left / 1000); a.textContent = K.answers.size + ' / ' + kPlayers().filter(p => p.online).length + ' Antworten';
+  b.style.width = (100 * left / (K.dur * 1000)) + '%';
+}
+function hostKahoot() {
+  H.render = () => { if (H.K && H.K.phase === 'q') kTick(); else if (H.K && H.K.phase === 'end') hostKahoot(); };
+  const K = H.K, q = K.qs[K.i];
+  const bar = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:12px' }, h('h1', { style: 'margin:0' }, '⚡ Blitz-Quiz'),
+    h('button', { class: 'btn ghost', onclick: toLobby }, 'Beenden'));
+  if (K.phase === 'end') {
+    const r = kRanked(), cols = ['#b98900', '#868e96', '#a05a2c'], hts = [190, 140, 100], ord = [1, 0, 2];
+    return show(topbar(toLobby, 'Spiel leiten'), bar, h('div', { class: 'huge center' }, '🏆 Siegerehrung'),
+      h('div', { class: 'podium' }, ord.filter(i => r[i]).map(i => h('div', { class: 'pod' }, h('div', { class: 'who' }, r[i].name), h('div', { class: 'muted' }, r[i].kscore + ' P'),
+        h('div', { class: 'blk', style: 'height:' + hts[i] + 'px;background:' + cols[i] }, (i + 1) + '.')))),
+      h('div', { class: 'board' }, r.slice(3, 10).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 4) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
+  }
+  if (K.phase === 'board') {
+    const r = kRanked();
+    return show(topbar(toLobby, 'Spiel leiten'), bar, h('h2', { class: 'center', style: 'font-size:30px' }, 'Rangliste nach Frage ' + (K.i + 1)),
+      h('div', { class: 'board' }, r.slice(0, 5).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 1) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', style: 'font-size:20px', onclick: kNext }, K.i === K.qs.length - 1 ? 'Zur Siegerehrung' : 'Nächste Frage')));
+  }
+  const rev = K.phase === 'reveal';
+  const counts = [0, 0, 0, 0]; if (rev) K.answers.forEach(a => counts[a.c]++);
+  show(topbar(toLobby, 'Spiel leiten'), bar,
+    h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (K.i + 1) + ' / ' + K.qs.length),
+      rev ? h('span', null, K.answers.size + ' Antworten') : h('span', { id: 'kans' }, ''),
+      rev ? h('button', { class: 'btn', onclick: () => { K.phase = 'board'; hostKahoot(); } }, 'Weiter') : h('div', { class: 'timer', id: 'ktime' }, K.dur)),
+    rev ? null : h('div', { class: 'tbar' }, h('div', { id: 'kbar', style: 'width:100%' })),
+    h('div', { class: 'kq' }, CARDS[q.id].q),
+    h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'ktile k' + i + (rev ? (i === q.correct ? ' right' : ' dim') : '') },
+      h('span', { class: 'sh' }, SHAPES[i]), h('span', null, CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))),
+    rev ? null : h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn ghost', onclick: kReveal }, 'Zeit stoppen')));
+  if (!rev) kTick();
+}
+
+/* =====================================================================
+   SCHÜLER:IN (Client)
+   ===================================================================== */
+const C = { peer: null, conn: null, code: '', name: '', cid: null, joined: false, kicked: false, retry: null, tries: 0, last: null, lastFlash: null, picked: false, kTimer: null };
+C.cid = store('ntquiz-cid') || ('c' + Math.random().toString(36).slice(2, 12)); store('ntquiz-cid', C.cid);
+
+function joinScreen(errText) {
+  const saved = store('ntquiz-join') || {};
+  const q = new URLSearchParams(location.search);
+  const code = h('input', { class: 'inp', inputmode: 'numeric', maxlength: 5, placeholder: '12345', value: q.get('code') || saved.code || '' });
+  const name = h('input', { class: 'inp', maxlength: 16, placeholder: 'z. B. Lena', value: saved.name || '' });
+  const err = h('div', { class: 'err' }, typeof errText === 'string' ? errText : '');
+  const go = () => {
+    const c = code.value.replace(/\D/g, ''), n = cleanName(name.value);
+    if (c.length !== 5) { err.textContent = 'Der Code hat 5 Ziffern.'; return; }
+    if (!name.value.trim()) { err.textContent = 'Gib deinen Vornamen ein.'; return; }
+    C.code = c; C.name = n; C.joined = false; C.kicked = false; C.tries = 0; store('ntquiz-join', { code: c, name: n }); clientConnect();
+  };
+  [code, name].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+  show(topbar(() => { clientLeave(); home(); }, 'Spiel beitreten'),
+    h('div', { class: 'card', style: 'max-width:480px;margin:0 auto' }, h('h1', null, 'Spiel beitreten'),
+      h('label', { class: 'fld' }, 'Code vom Beamer'), code, h('label', { class: 'fld' }, 'Dein Vorname'), name,
+      h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn', onclick: go }, 'Beitreten')), err));
+  (code.value ? name : code).focus();
+}
+function clientLeave() {
+  clearTimeout(C.retry); C.retry = null; C.kicked = true;
+  try { C.conn && C.conn.close(); } catch (e) { } try { C.peer && C.peer.destroy(); } catch (e) { }
+  C.peer = null; C.conn = null; store('ntquiz-join', null);
+}
+function status(text, sub) {
+  show(topbar(() => { clientLeave(); home(); }, C.name || 'Spiel'), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, text), sub ? h('p', { class: 'muted' }, sub) : null));
+}
+function clientConnect() {
+  if (typeof Peer === 'undefined') return joinScreen('Die Verbindungs-Bibliothek konnte nicht geladen werden. Prüfe das Internet.');
+  if (!C.joined) status('Verbinde …');
+  if (!C.peer || C.peer.destroyed) {
+    const peer = new Peer(undefined, peerOpts()); C.peer = peer;
+    peer.on('open', () => openConn());
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') {
+        if (C.joined) return retryLater();
+        try { peer.destroy(); } catch (x) { } C.peer = null; return joinScreen('Kein Spiel mit diesem Code gefunden. Prüfe den Code.');
+      }
+      retryLater();
+    });
+    peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
+  } else if (C.peer.open) openConn();
+}
+function openConn() {
+  const c = C.peer.connect(PREFIX + C.code, { reliable: true }); C.conn = c;
+  c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, name: C.name }); });
+  c.on('data', d => { if (c === C.conn) clientData(d); });
+  c.on('close', () => { if (c === C.conn && !C.kicked) retryLater(); });
+  c.on('error', () => { if (c === C.conn && !C.kicked) retryLater(); });
+}
+function retryLater() {
+  if (C.retry || C.kicked) return;
+  C.tries++;
+  if (!C.joined && C.tries > 3) return joinScreen('Keine Verbindung möglich. Prüfe den Code und das Internet.');
+  status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+  C.retry = setTimeout(() => {
+    C.retry = null;
+    if (C.peer && (C.peer.destroyed || C.peer.disconnected)) { try { C.peer.destroy(); } catch (e) { } C.peer = null; }
+    clientConnect();
+  }, 2500);
+}
+function clientData(d) {
+  if (!d || typeof d !== 'object') return;
+  clearInterval(C.kTimer);
+  switch (d.t) {
+    case 'hello': C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); break;
+    case 'kicked': C.kicked = true; clientLeave(); return joinScreen('Du wurdest von der Lehrperson aus dem Spiel genommen.');
+    case 'lobby': return status('Du bist dabei, ' + C.name + '!', 'Warte, bis die Lehrperson das Spiel startet.');
+    case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
+    case 'race': return clientRace(d);
+    case 'kq': return clientKq(d);
+    case 'kwait': return status('Antwort gesendet!', 'Warte auf die anderen …');
+    case 'kres': return clientKres(d);
+    case 'kend': return clientKend(d);
+  }
+}
+function clientRace(d) {
+  const chip = h('span', { class: 'team', style: 'background:' + d.color }, d.emoji + ' ' + d.uname);
+  if (!d.started) return show(topbar(() => { clientLeave(); home(); }, C.name),
+    h('div', { class: 'splash' }, h('div', { class: 'emo' }, d.emoji), h('div', { class: 'huge' }, d.uname),
+      h('p', { style: 'font-size:20px' }, 'Setzt euch zusammen:'), h('div', { class: 'chips', style: 'justify-content:center' }, d.mates.map(n => h('span', { class: 'chip' }, n))),
+      h('p', { class: 'muted' }, 'Gleich geht es los. Die Antworten sind auf eure Laptops verteilt – redet miteinander!')));
+  if (d.over) {
+    const won = d.place === 1;
+    return show(topbar(() => { clientLeave(); home(); }, C.name),
+      h('div', { class: 'splash' }, h('div', { class: 'emo' }, won ? '🏆' : d.emoji), h('div', { class: 'huge' }, won ? 'Gewonnen!' : 'Platz ' + d.place + ' von ' + d.n),
+        h('div', { class: 'board', style: 'margin-top:18px' }, d.results.map((r, i) => h('div', { class: 'brow' }, h('span', null, (i + 1) + '. ' + r.emoji + ' ' + r.name), h('span', null, r.pos + '/' + d.total)))),
+        h('p', { class: 'muted' }, 'Warte auf die Lehrperson.')));
+  }
+  if (d.flash && d.flash.id !== C.lastFlash) { C.lastFlash = d.flash.id; flash(d.flash.ok, d.flash.text, d.flash.ok ? 900 : 2500); }
+  const locked = d.lockMs > 0;
+  const btns = d.terms.map(t => h('button', { class: 'term', disabled: locked, onclick: () => {
+    btns.forEach(b => b.disabled = true);
+    if (C.conn && C.conn.open) C.conn.send({ t: 'pick', a: t.id, seq: d.seq });
+    setTimeout(() => { if (C.last === d) btns.forEach(b => b.disabled = false); }, 3000); // falls keine Antwort kommt
+  } }, t.a));
+  C.last = d;
+  show(topbar(() => { clientLeave(); home(); }, C.name),
+    h('div', { class: 'row', style: 'justify-content:space-between' }, chip, h('b', { style: 'font-size:20px' }, d.pos + ' / ' + d.total)),
+    h('div', { class: 'dots', style: 'margin-top:10px' }, Array.from({ length: d.total }, (x, i) => h('span', { class: 'dot' + (i < d.pos ? ' on' : '') }))),
+    h('div', { class: 'prompt' }, d.prompt),
+    d.team ? h('p', { class: 'muted', style: 'margin:0 0 10px' }, 'Hast du die richtige Antwort? Dann tippe sie an. Sonst sag es deinem Team: ' + d.mates.join(', ')) : null,
+    h('div', { class: 'terms' }, btns));
+}
+function clientKq(d) {
+  const end = Date.now() + d.left;
+  const bar = h('div', { style: 'width:' + (100 * d.left / d.dur) + '%' });
+  const tiles = d.opts.map((o, i) => h('button', { class: 'ktile k' + i, onclick: () => {
+    if (C.conn && C.conn.open) C.conn.send({ t: 'kans', i: d.i, c: i });
+    tiles.forEach((b, j) => { b.disabled = true; if (j !== i) b.classList.add('dim'); });
+  } }, h('span', { class: 'sh' }, SHAPES[i]), h('span', null, o)));
+  show(topbar(() => { clientLeave(); home(); }, C.name),
+    h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (d.i + 1) + ' / ' + d.n)),
+    h('div', { class: 'tbar' }, bar), h('div', { class: 'kq' }, d.prompt), h('div', { class: 'kgrid' }, tiles));
+  C.kTimer = setInterval(() => { const l = Math.max(0, end - Date.now()); bar.style.width = (100 * l / d.dur) + '%'; if (!l) { clearInterval(C.kTimer); tiles.forEach(b => b.disabled = true); } }, 100);
+}
+function clientKres(d) {
+  show(topbar(() => { clientLeave(); home(); }, C.name),
+    h('div', { class: 'res ' + (d.none ? 'none' : d.ok ? 'ok' : 'bad') },
+      h('div', { class: 'huge' }, d.none ? 'Zeit abgelaufen' : d.ok ? 'Richtig! ✓' : 'Falsch ✗'),
+      h('p', { style: 'font-size:24px;margin:10px 0 0' }, d.ok ? '+' + d.pts + ' Punkte' : 'Richtig war: ' + d.correct)),
+    h('div', { class: 'center', style: 'margin-top:20px;font-size:22px' }, h('b', null, d.total + ' Punkte'), ' · Platz ' + d.rank + ' von ' + d.n),
+    h('p', { class: 'center muted' }, d.last ? 'Gleich kommt die Siegerehrung …' : 'Warte auf die nächste Frage …'));
+}
+function clientKend(d) {
+  show(topbar(() => { clientLeave(); home(); }, C.name),
+    h('div', { class: 'splash' }, h('div', { class: 'emo' }, d.rank === 1 ? '🏆' : d.rank <= 3 ? '🥇🥈🥉'.slice((d.rank - 1) * 2, d.rank * 2) : '🎉'),
+      h('div', { class: 'huge' }, 'Platz ' + d.rank + ' von ' + d.n), h('p', { style: 'font-size:22px' }, d.total + ' Punkte'), h('p', { class: 'muted' }, 'Warte auf die Lehrperson.')));
+}
+
+/* ---------- Start ---------- */
+(function init() {
+  const q = new URLSearchParams(location.search), saved = store('ntquiz-join');
+  if (q.get('host') === '1') return hostSetup();
+  if (saved && saved.code && saved.name) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
+  if (q.get('code')) return joinScreen();
+  home();
+})();
+</script>
+</body>
+</html>
