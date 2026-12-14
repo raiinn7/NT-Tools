@@ -91,6 +91,9 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .pod .who{font-weight:700;font-size:20px;margin-bottom:6px;overflow-wrap:anywhere}
 .res{border-radius:16px;padding:30px;text-align:center;color:#fff;margin-top:20px}
 .res.ok{background:var(--ok)}.res.bad{background:var(--bad)}.res.none{background:#6c7a78}
+.who{margin-top:14px}
+.wbox{background:#fff;border:1px solid var(--line);border-left:8px solid;border-radius:12px;padding:12px 14px}
+.whd{font-weight:700;font-size:19px;margin-bottom:8px}
 .foot{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 .banner{background:#fff4d6;border:1px solid #e8c766;border-radius:10px;padding:10px 14px;margin-bottom:12px}
 @media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
@@ -101,7 +104,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1';
+const VERSION = 'V2';
 const PREFIX = 'nttools-k1-quiz-';
 
 /* ---------- Inhalte Kapitel 1 ---------- */
@@ -258,7 +261,7 @@ function soloRender() {
 /* =====================================================================
    LEHRPERSON (Host)
    ===================================================================== */
-const H = { peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Set(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
+const H = { showWho: !!local('ntquiz-showwho'), peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Set(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
 function send(p, msg) { if (p && p.conn && p.conn.open) { try { p.conn.send(msg); } catch (e) { } } }
 function online() { return [...H.players.values()].filter(p => p.online); }
 function joinUrl() { return location.href.split('?')[0].split('#')[0]; }
@@ -346,7 +349,8 @@ function hostLobby() {
   }));
   const kopts = H.mode === 'kahoot' ? h('div', { class: 'row', style: 'margin-top:6px' },
     h('label', null, 'Fragen: ', sel([5, 10, 15, 20], H.nq, v => { H.nq = v; })),
-    h('label', null, 'Zeit pro Frage: ', sel([10, 20, 30], H.dur, v => { H.dur = v; }, ' s'))) : null;
+    h('label', null, 'Zeit pro Frage: ', sel([10, 20, 30], H.dur, v => { H.dur = v; }, ' s')),
+    h('label', null, whoBox(), ' Bei der Auflösung zeigen, wer was gewählt hat')) : null;
   show(topbar(() => { H.render = null; home(); }, 'Spiel leiten'),
     H.err ? h('div', { class: 'banner' }, H.err) : null,
     h('div', { class: 'lobby' },
@@ -551,8 +555,23 @@ function hostKahoot() {
     h('div', { class: 'kq' }, CARDS[q.id].q),
     h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'ktile k' + i + (rev ? (i === q.correct ? ' right' : ' dim') : '') },
       h('span', { class: 'sh' }, SHAPES[i]), h('span', null, CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))),
+    rev ? h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn ghost', onclick: () => { setWho(!H.showWho); hostKahoot(); } }, H.showWho ? 'Namen ausblenden' : '👀 Wer hat was gewählt?')) : null,
+    rev && H.showWho ? whoPanel(q) : null,
     rev ? null : h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn ghost', onclick: kReveal }, 'Zeit stoppen')));
   if (!rev) kTick();
+}
+
+function setWho(v) { H.showWho = v; local('ntquiz-showwho', v); }
+function whoBox() { const cb = h('input', { type: 'checkbox', checked: H.showWho }); cb.addEventListener('change', () => setWho(cb.checked)); return cb; }
+function whoPanel(q) {
+  const K = H.K, by = [[], [], [], []], none = [];
+  kPlayers().forEach(p => { const a = K.answers.get(p.cid); a ? by[a.c].push(p.name) : none.push(p.name); });
+  by.forEach(l => l.sort((a, b) => a.localeCompare(b, 'de'))); none.sort((a, b) => a.localeCompare(b, 'de'));
+  return h('div', { class: 'who' },
+    h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'wbox', style: 'border-left-color:var(--k' + i + ')' },
+      h('div', { class: 'whd' }, SHAPES[i] + ' ' + CARDS[id].a + (i === q.correct ? ' ✓' : '')),
+      by[i].length ? h('div', { class: 'chips' }, by[i].map(n => h('span', { class: 'chip' }, n))) : h('span', { class: 'muted' }, 'niemand')))),
+    none.length ? h('div', { class: 'wbox', style: 'border-left-color:#9aa5a3;margin-top:12px' }, h('div', { class: 'whd' }, 'Keine Antwort'), h('div', { class: 'chips' }, none.map(n => h('span', { class: 'chip off' }, n)))) : null);
 }
 
 /* =====================================================================
