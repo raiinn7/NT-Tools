@@ -445,7 +445,7 @@ function racePick(p, d) {
     let text;
     if (G.team) {
       const holder = [...u.terms].find(([c, l]) => l.includes(cur));
-      text = p.name + ' hat «' + (CARDS[a] ? CARDS[a].a : '?') + '» gewählt. Richtig war «' + CARDS[cur].a + '»' + (holder ? ' – das hatte ' + H.players.get(holder[0]).name : '') + '. Zurück auf 0!';
+      text = 'Falsch! Richtig war «' + CARDS[cur].a + '»' + (holder ? ' – das hatte ' + H.players.get(holder[0]).name : '') + '. Zurück auf 0!';
     } else text = 'Falsch! Richtig war «' + CARDS[cur].a + '». Zurück auf 0!';
     u.pos = 0; u.order = shuffle(G.pool); u.seq++; u.lockUntil = Date.now() + 2500; u.flash = { id: Math.random(), ok: false, text };
     if (!G.team) u.opts = optsFor(u.order[0]);
