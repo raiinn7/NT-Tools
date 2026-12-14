@@ -422,14 +422,14 @@ const QUIZ_PASS = 5; // von 6
 
 /* ---------- 1 Organe & Haut ---------- */
 const ORG = { img: 'organe', w: 890, h: 1100, parts: [
-  { name: 'Gehirn', alt: ['gehirn', 'hirn'], p: [400, 110], s: [110, 82] },
-  { name: 'Lunge', alt: ['lunge', 'lungen', 'lungenflügel'], p: [333, 407], s: [110, 407] },
-  { name: 'Herz', alt: ['herz'], p: [413, 499], s: [110, 499] },
-  { name: 'Leber', alt: ['leber'], p: [313, 577], s: [110, 577] },
-  { name: 'Nieren', alt: ['nieren', 'niere'], p: [335, 645], s: [110, 652] },
-  { name: 'Magen', alt: ['magen'], p: [470, 577], s: [790, 577] },
-  { name: 'Dickdarm', alt: ['dickdarm'], p: [505, 701], s: [790, 701] },
-  { name: 'Dünndarm', alt: ['dünndarm', 'duenndarm'], p: [450, 785], s: [790, 785] } ] };
+  { name: 'Gehirn', alt: ['gehirn', 'hirn'], p: [400, 110], s: [110, 82], q: [18, 82] },
+  { name: 'Lunge', alt: ['lunge', 'lungen', 'lungenflügel'], p: [333, 407], s: [110, 407], q: [18, 407] },
+  { name: 'Herz', alt: ['herz'], p: [413, 499], s: [110, 499], q: [18, 499] },
+  { name: 'Leber', alt: ['leber'], p: [313, 577], s: [110, 577], q: [18, 577] },
+  { name: 'Nieren', alt: ['nieren', 'niere'], p: [335, 645], s: [110, 652], q: [18, 652] },
+  { name: 'Magen', alt: ['magen'], p: [470, 577], s: [790, 577], q: [870, 577] },
+  { name: 'Dickdarm', alt: ['dickdarm'], p: [505, 701], s: [790, 701], q: [870, 701] },
+  { name: 'Dünndarm', alt: ['dünndarm', 'duenndarm'], p: [450, 785], s: [790, 785], q: [870, 785] } ] };
 const ORG_F = [
   ['Gehirn', 'Bewusstsein und Steuerung: Es steuert den ganzen Körper.'],
   ['Herz', 'Blutpumpe: Es versorgt alle Körperteile mit lebenswichtigen Stoffen.'],
@@ -496,14 +496,14 @@ QUIZ.organe = () => [
 
 /* ---------- 2 Knochen, Gelenke & Muskeln ---------- */
 const GEL = { img: 'gelenk', w: 1228, h: 652, parts: [
-  { name: 'Knochen', alt: ['knochen'], p: [575, 265], s: [110, 74] },
-  { name: 'Knorpel', alt: ['knorpel'], p: [522, 328], s: [110, 230] },
-  { name: 'Gelenkspalt', alt: ['gelenkspalt'], p: [486, 333], s: [110, 333], noLoc: true },
-  { name: 'Gelenkflüssigkeit', alt: ['gelenkflüssigkeit', 'gelenkfluessigkeit', 'gelenkschmiere'], p: [436, 354], s: [110, 411] },
+  { name: 'Knochen', alt: ['knochen'], p: [575, 265], s: [110, 74], q: [10, 74] },
+  { name: 'Knorpel', alt: ['knorpel'], p: [522, 328], s: [110, 230], q: [10, 230] },
+  { name: 'Gelenkspalt', alt: ['gelenkspalt'], p: [486, 333], s: [110, 333], noLoc: true, q: [10, 333] },
+  { name: 'Gelenkflüssigkeit', alt: ['gelenkflüssigkeit', 'gelenkfluessigkeit', 'gelenkschmiere'], p: [436, 354], s: [110, 411], q: [10, 411] },
   { name: 'Knochen', p: [511, 461], s: [110, 603], given: true },
-  { name: 'Bänder', alt: ['bänder', 'baender', 'band'], p: [689, 199], s: [1120, 73] },
-  { name: 'Muskel', alt: ['muskel', 'muskeln'], p: [754, 198], s: [1120, 138] },
-  { name: 'Sehnen', alt: ['sehnen', 'sehne'], p: [754, 350], s: [1120, 413] } ] };
+  { name: 'Bänder', alt: ['bänder', 'baender', 'band'], p: [689, 199], s: [1120, 73], q: [1218, 73] },
+  { name: 'Muskel', alt: ['muskel', 'muskeln'], p: [754, 198], s: [1120, 138], q: [1218, 138] },
+  { name: 'Sehnen', alt: ['sehnen', 'sehne'], p: [754, 350], s: [1120, 413], q: [1218, 413] } ] };
 const BEW_F = [
   ['Knochen', 'Sie stützen den Körper, bilden ein stabiles Gerüst und schützen wichtige Organe.'],
   ['Muskeln', 'Sie ziehen sich zusammen und entspannen sich. Dadurch bewegen sie die Knochen.'],
@@ -617,15 +617,15 @@ QUIZ.stoff = () => [vorgangMC(STW_G[0]), vorgangMC(STW_G[2]), mcx(STW_MC[0]), mc
 
 /* ---------- 5 Atmung & Weg der Luft ---------- */
 const ATM = { img: 'atemwege', w: 1385, h: 941, parts: [
-  { name: 'Rachenraum', alt: ['rachenraum', 'rachen'], p: [748, 272], s: [1240, 273] },
-  { name: 'Kehlkopf', alt: ['kehlkopf'], p: [750, 342], s: [1240, 341] },
-  { name: 'Kehlkopfdeckel', alt: ['kehlkopfdeckel'], p: [733, 338], s: [1240, 403], noLoc: true },
-  { name: 'Luftröhre', alt: ['luftröhre', 'luftroehre'], p: [714, 407], s: [1240, 499] },
-  { name: 'Speiseröhre', alt: ['speiseröhre', 'speiseroehre'], p: [693, 405], s: [1240, 617], noLoc: true },
-  { name: 'Herz', alt: ['herz'], p: [745, 742], s: [1240, 742] },
-  { name: 'Bronchien', alt: ['bronchien', 'bronchie'], p: [624, 590], s: [140, 273] },
-  { name: 'Lungenflügel', alt: ['lungenflügel', 'lungenfluegel', 'lunge', 'lungenflügel links und rechts'], p: [547, 570], s: [140, 389] },
-  { name: 'Lungenbläschen', alt: ['lungenbläschen', 'lungenblaeschen', 'alveolen'], p: [537, 667], s: [140, 499] } ] };
+  { name: 'Rachenraum', alt: ['rachenraum', 'rachen'], p: [748, 272], s: [1240, 273], q: [1268, 273] },
+  { name: 'Kehlkopf', alt: ['kehlkopf'], p: [750, 342], s: [1240, 341], q: [1268, 341] },
+  { name: 'Kehlkopfdeckel', alt: ['kehlkopfdeckel'], p: [733, 338], s: [1240, 403], noLoc: true, q: [1268, 403] },
+  { name: 'Luftröhre', alt: ['luftröhre', 'luftroehre'], p: [714, 407], s: [1240, 499], q: [1268, 499] },
+  { name: 'Speiseröhre', alt: ['speiseröhre', 'speiseroehre'], p: [693, 405], s: [1240, 617], noLoc: true, q: [1268, 617] },
+  { name: 'Herz', alt: ['herz'], p: [745, 742], s: [1240, 742], q: [1268, 742] },
+  { name: 'Bronchien', alt: ['bronchien', 'bronchie'], p: [624, 590], s: [140, 273], q: [50, 273] },
+  { name: 'Lungenflügel', alt: ['lungenflügel', 'lungenfluegel', 'lunge', 'lungenflügel links und rechts'], p: [547, 570], s: [140, 389], q: [50, 389] },
+  { name: 'Lungenbläschen', alt: ['lungenbläschen', 'lungenblaeschen', 'alveolen'], p: [537, 667], s: [140, 499], q: [50, 499] } ] };
 const WEG = ['Nase oder Mund', 'Rachenraum', 'Kehlkopf', 'Luftröhre', 'Bronchien', 'immer feinere Bronchien', 'Lungenbläschen'];
 const ATM_G = [{ id: 'bauch', n: 'Bauchatmung', c: '#e67700' }, { id: 'brust', n: 'Brustatmung', c: '#1971c2' }];
 const ATM_SORT = [['Das Zwerchfell zieht sich zusammen.', 'bauch'], ['Der Bauch wölbt sich nach aussen.', 'bauch'], ['Das Zwerchfell drückt den Bauchraum nach unten.', 'bauch'], ['Beim Ausatmen entspannt sich das Zwerchfell.', 'bauch'],
@@ -657,10 +657,10 @@ QUIZ.atmung = () => [mcx(ATM_MC[0]), mcx(ATM_MC[1]), mcx(ATM_MC[2]), mcx(ATM_MC[
 
 /* ---------- 6 Blut & Blutgerinnung ---------- */
 const BLUT = { img: 'blut', w: 879, h: 470, parts: [
-  { name: 'Rote Blutzelle', alt: ['rote blutzelle', 'rote blutzellen', 'rotes blutkörperchen', 'rote blutkörperchen'], p: [285, 117], s: [420, 27] },
-  { name: 'Weisse Blutzelle', alt: ['weisse blutzelle', 'weisse blutzellen', 'weisses blutkörperchen', 'weisse blutkörperchen', 'weiße blutzelle'], p: [452, 133], s: [640, 27] },
-  { name: 'Blutplättchen', alt: ['blutplättchen', 'blutplaettchen'], p: [492, 262], s: [790, 258] },
-  { name: 'Blutplasma', alt: ['blutplasma', 'plasma'], p: [622, 301], s: [790, 305] } ] };
+  { name: 'Rote Blutzelle', alt: ['rote blutzelle', 'rote blutzellen', 'rotes blutkörperchen', 'rote blutkörperchen'], p: [285, 117], s: [420, 27], q: [507, 27] },
+  { name: 'Weisse Blutzelle', alt: ['weisse blutzelle', 'weisse blutzellen', 'weisses blutkörperchen', 'weisse blutkörperchen', 'weiße blutzelle'], p: [452, 133], s: [640, 27], q: [707, 27] },
+  { name: 'Blutplättchen', alt: ['blutplättchen', 'blutplaettchen'], p: [492, 262], s: [790, 258], q: [848, 258] },
+  { name: 'Blutplasma', alt: ['blutplasma', 'plasma'], p: [622, 301], s: [790, 305], q: [848, 305] } ] };
 const BLUT_F = [
   ['Rote Blutzellen', 'Runde Scheiben, gefüllt mit einem roten Protein: Sie transportieren Sauerstoff und Kohlenstoffdioxid.'],
   ['Weisse Blutzellen', 'Sie wehren Krankheitserreger ab. Dafür können sie ihre Form verändern und sogar die Blutgefässe verlassen.'],
@@ -698,16 +698,16 @@ QUIZ.blut = () => [bluWhich(BLUT_F[0]), bluWhich(BLUT_F[1]), bluWhich(BLUT_F[2])
 
 /* ---------- 7 Blutkreislauf, Blutgefässe & Herz ---------- */
 const HERZ = { img: 'herz', w: 1003, h: 700, parts: [
-  { name: 'Hohlvene', alt: ['hohlvene', 'hohlvenen', 'körpervene', 'koerpervene'], p: [330, 148], s: [700, 30] },
-  { name: 'Aorta', alt: ['aorta', 'körperarterie', 'koerperarterie'], p: [464, 130], s: [700, 100] },
-  { name: 'Lungenarterie', alt: ['lungenarterie'], p: [583, 198], s: [700, 172] },
-  { name: 'Lungenvene', alt: ['lungenvene', 'lungenvenen'], p: [613, 286], s: [700, 243] },
+  { name: 'Hohlvene', alt: ['hohlvene', 'hohlvenen', 'körpervene', 'koerpervene'], p: [330, 148], s: [700, 30], q: [785, 30] },
+  { name: 'Aorta', alt: ['aorta', 'körperarterie', 'koerperarterie'], p: [464, 130], s: [700, 100], q: [785, 100] },
+  { name: 'Lungenarterie', alt: ['lungenarterie'], p: [583, 198], s: [700, 172], q: [785, 172] },
+  { name: 'Lungenvene', alt: ['lungenvene', 'lungenvenen'], p: [613, 286], s: [700, 243], q: [785, 243] },
   { name: 'rechte Herzhälfte', alt: ['rechte herzhälfte', 'rechte herzhaelfte', 'rechte hälfte'], p: [0, 0], s: [100, 213], noLoc: true },
   { name: 'linke Herzhälfte', alt: ['linke herzhälfte', 'linke herzhaelfte', 'linke hälfte'], p: [0, 0], s: [900, 213], noLoc: true },
-  { name: 'rechter Vorhof', alt: ['rechter vorhof'], p: [330, 325], s: [100, 325] },
-  { name: 'linker Vorhof', alt: ['linker vorhof'], p: [572, 325], s: [900, 325] },
-  { name: 'rechte Kammer', alt: ['rechte kammer', 'rechte herzkammer'], p: [383, 507], s: [100, 507] },
-  { name: 'linke Kammer', alt: ['linke kammer', 'linke herzkammer'], p: [621, 507], s: [900, 507] } ] };
+  { name: 'rechter Vorhof', alt: ['rechter vorhof'], p: [330, 325], s: [100, 325], q: [20, 325] },
+  { name: 'linker Vorhof', alt: ['linker vorhof'], p: [572, 325], s: [900, 325], q: [965, 325] },
+  { name: 'rechte Kammer', alt: ['rechte kammer', 'rechte herzkammer'], p: [383, 507], s: [100, 507], q: [20, 507] },
+  { name: 'linke Kammer', alt: ['linke kammer', 'linke herzkammer'], p: [621, 507], s: [900, 507], q: [965, 507] } ] };
 const KR_G = [{ id: 'L', n: 'Lungenkreislauf', c: '#1971c2' }, { id: 'K', n: 'Körperkreislauf', c: '#c92a2a' }];
 const KR_SORT = [['Die roten Blutzellen versorgen die Muskeln eines Athleten mit sauerstoffreichem Blut.', 'K'], ['In der Lunge nehmen die roten Blutzellen Sauerstoff auf und geben Kohlenstoffdioxid ab.', 'L'],
   ['Nach einem Sprint bringt das Blut Kohlenstoffdioxid aus den Beinmuskeln zurück zum Herzen.', 'K'], ['Sauerstoffarmes Blut fliesst vom Herzen zur Lunge.', 'L'],
@@ -753,12 +753,12 @@ QUIZ.kreis = () => [mcx(KR_MC[0]), mcx(KR_MC[3]), mcx(KR_MC[6]), mcx(KR_MC[7]), 
 
 /* ---------- 8 Stoffabgabe ---------- */
 const ABG = { img: 'abgabe', w: 1488, h: 1160, parts: [
-  { name: 'Lunge', alt: ['lunge', 'lungen'], p: [630, 255], s: [150, 112] },
-  { name: 'Leber', alt: ['leber'], p: [573, 648], s: [150, 575] },
-  { name: 'Dickdarm', alt: ['dickdarm'], p: [570, 819], s: [150, 727] },
-  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 700], q: [1300, 735] },
-  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 835], q: [1300, 817] },
-  { name: 'Harnblase', alt: ['harnblase', 'blase'], p: [730, 1028], s: [1340, 1028] } ] };
+  { name: 'Lunge', alt: ['lunge', 'lungen'], p: [630, 255], s: [150, 112], q: [37, 112] },
+  { name: 'Leber', alt: ['leber'], p: [573, 648], s: [150, 575], q: [37, 575] },
+  { name: 'Dickdarm', alt: ['dickdarm'], p: [570, 819], s: [150, 727], q: [37, 727] },
+  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 700], q: [1440, 735] },
+  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 835], q: [1440, 817] },
+  { name: 'Harnblase', alt: ['harnblase', 'blase'], p: [730, 1028], s: [1340, 1028], q: [1440, 1028] } ] };
 const ABG_F = [
   ['Lunge', 'Über sie atmest du Kohlenstoffdioxid und Wasserdampf aus.'],
   ['Dickdarm', 'Über ihn werden feste Abfallstoffe als Kot ausgeschieden.'],
