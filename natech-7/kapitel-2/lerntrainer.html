@@ -796,53 +796,59 @@ const CATS = [
     { t: 'Finden & auswählen', d: 'Organe finden, Aufgaben wählen, Hautschichten sortieren.', make: () => [...findMix(ORG, 6), ...pick(ORG_F, 2).map(orgWhat), taskSort(sortItems(HAUT_SORT, 8), 'Ordne zu: Zu welcher Hautschicht gehört das?', HAUT_G), ...pick(HAUT_RF, 3).map(rf), ...pick(HAUT_MC, 2).map(mcx)] },
     { t: 'Auswendig', d: 'Organe und Hautschichten selbst schreiben.', make: () => [...nameAll(ORG, 4), typed(ORG, 'Profi-Runde: Beschrifte alle Organe ohne Hilfe.'), ...pick(ORG_F, 3).map(orgType), ...shuffle(HAUT).map(layerType),
       taskType('Wie heisst die äusserste Schicht der Oberhaut aus abgestorbenen, verhornten Zellen?', 'Hornschicht', ['hornschicht', 'hornhaut']), taskType('Wodurch nehmen wir Druck und Berührungen wahr?', 'Tastkörperchen', ['tastkörperchen', 'tastkoerperchen'])] } ],
-    an: () => [taskLocate(ORG, rnd(locable(ORG))), orgWhich(rnd(ORG_F)), layerWhich(rnd(HAUT))] },
+    an: k => pickMix([locable(ORG).map(x => taskLocate(ORG, x)), ORG_F.map(orgWhich), HAUT.map(layerWhich), HAUT_RF.map(rf), HAUT_MC.map(mcx)], k) },
   { id: 'bewegung', icon: '🦴', title: 'Knochen, Gelenke & Muskeln', desc: 'Aufgaben der Knochen, Aufbau eines Gelenks und wie wir uns bewegen.', learn: true, levels: [
     { t: 'Begriffe zuordnen', d: 'Gelenk beschriften und Aufgaben erkennen.', make: () => [bank(GEL, 'Beschrifte das Gelenk.'), ...pick(BEW_F, 4).map(bewWhich), ...pick(BEW_RF, 2).map(rf)] },
     { t: 'Finden & auswählen', d: 'Teile finden, Aufgaben wählen, Knochen verstehen.', make: () => [...findMix(GEL, 5), ...pick(BEW_F, 3).map(bewWhat), ...pick(BEW_MC, 3).map(mcx), ...pick(BEW_RF, 2).map(rf)] },
     { t: 'Auswendig', d: 'Begriffe selbst schreiben.', make: () => [...nameAll(GEL, 4), typed(GEL, 'Profi-Runde: Beschrifte das ganze Gelenk ohne Hilfe.'), ...pick(BEW_F, 5).map(bewType), ...pick(BEW_MC, 2).map(mcx)] } ],
-    an: () => [taskLocate(GEL, rnd(locable(GEL))), bewWhich(rnd(BEW_F)), mcx(rnd(BEW_MC))] },
+    an: k => pickMix([locable(GEL).map(x => taskLocate(GEL, x)), BEW_F.map(bewWhich), BEW_MC.map(mcx), BEW_RF.map(rf)], k) },
   { id: 'gegen', icon: '💪', title: 'Gegenspielerprinzip', desc: 'Agonist und Antagonist: Wie Muskeln paarweise zusammenarbeiten.', learn: true, levels: [
     { t: 'Erkennen', d: 'Lücken füllen und den Agonisten finden.', make: () => [...pick(GEG_GAP, 4).map(gapMC), ...pick(GEG_SIT, 2).map(sitAg), armPic(rnd(ARM_PIC))] },
     { t: 'Anwenden', d: 'Agonist und Antagonist bestimmen, richtig oder falsch.', make: () => { const s = shuffle(GEG_SIT); return [sitAg(s[0]), sitAnt(s[1]), sitAg(s[2]), sitAnt(s[3]), ...ARM_PIC.map(armPic), ...pick(GEG_RF, 3).map(rf), mcx(MAX)]; } },
     { t: 'Auswendig', d: 'Begriffe und Muskeln selbst schreiben.', make: () => [...pick(GEG_GAP, 5).map(gapType), ...pick(GEG_SIT, 3).map(sitType), ...pick(GEG_RF, 2).map(rf)] } ],
-    an: () => [gapMC(rnd(GEG_GAP)), sitAnt(rnd(GEG_SIT)), rf(rnd(GEG_RF))] },
+    an: k => pickMix([GEG_GAP.map(gapMC), [...GEG_SIT.map(sitAg), ...GEG_SIT.map(sitAnt)], GEG_RF.map(rf), [mcx(MAX), ...ARM_PIC.map(armPic)]], k) },
   { id: 'stoff', icon: '🔄', title: 'Stoffwechsel & Luft', desc: 'Die vier Vorgänge des Stoffwechsels und warum wir Sauerstoff brauchen.', learn: true, levels: [
     { t: 'Erkennen', d: 'Vorgänge und Beispiele zuordnen.', make: () => [...shuffle(STW_G).map(vorgangMC), ...pick(STW_EX, 3).map(exMC), ...pick(STW_MC, 2).map(mcx)] },
     { t: 'Sortieren & verstehen', d: 'Beispiele sortieren, Luft und Atemluft, Weg des Brotes.', make: () => [taskSort(sortItems(STW_EX, 8), 'Ordne jedes Beispiel dem richtigen Vorgang zu.', STW_G), ...pick(STW_MC, 4).map(mcx), taskOrder('Bringe den Weg eines Stücks Brot in die richtige Reihenfolge.', BROT, true)] },
     { t: 'Auswendig', d: 'Vorgänge schreiben, Luft in Prozent, ganzer Ablauf.', make: () => [...shuffle(STW_G).map(vorgangType), ...pick(LUFT_NUM, 2).map(([q, a]) => taskNumber(q, a, { unit: '%' })),
       taskType('Mit welcher Flüssigkeit weist man Kohlenstoffdioxid nach?', 'Kalkwasser', ['kalkwasser']), taskOrder('Bringe den Weg eines Stücks Brot in die richtige Reihenfolge.', BROT, false), ...pick(STW_MC, 2).map(mcx)] } ],
-    an: () => [vorgangMC(rnd(STW_G)), exMC(rnd(STW_EX)), mcx(rnd(STW_MC))] },
+    an: k => pickMix([STW_G.map(vorgangMC), STW_EX.map(exMC), STW_MC.map(mcx)], k) },
   { id: 'atmung', icon: '🫁', title: 'Atmung & Weg der Luft', desc: 'Bauch- und Brustatmung, der Weg der Luft und der Gasaustausch.', learn: true, levels: [
     { t: 'Begriffe zuordnen', d: 'Atemwege beschriften, Bauch- und Brustatmung sortieren.', make: () => [bank(ATM, 'Beschrifte den Weg der Luft.'), taskSort(sortItems(ATM_SORT, 6), 'Bauchatmung oder Brustatmung? Ordne zu.', ATM_G), ...pick(ATM_MC.slice(0, 6), 2).map(mcx)] },
     { t: 'Finden & auswählen', d: 'Teile finden, Weg der Luft ordnen, Gasaustausch.', make: () => [...findMix(ATM, 6), taskOrder('Bringe den Weg der Luft in die richtige Reihenfolge.', WEG, true), ...pick(ATM_MC, 4).map(mcx)] },
     { t: 'Auswendig', d: 'Atemwege selbst beschriften, ganzer Weg der Luft.', make: () => [...nameAll(ATM, 4), typed(ATM, 'Profi-Runde: Beschrifte den Weg der Luft ohne Hilfe.'), taskOrder('Bringe den Weg der Luft in die richtige Reihenfolge.', WEG, false),
       taskType('Welcher Muskel ist bei der Bauchatmung besonders wichtig?', 'Zwerchfell', ['zwerchfell']), taskType('Wo gelangt der Sauerstoff aus der Luft ins Blut?', 'Lungenbläschen', ['lungenbläschen', 'lungenblaeschen']), ...pick(ATM_MC.slice(6), 2).map(mcx)] } ],
-    an: () => [taskLocate(ATM, rnd(locable(ATM))), mcx(rnd(ATM_MC.slice(0, 5))), mcx(rnd(ATM_MC.slice(5)))] },
+    an: k => pickMix([locable(ATM).map(x => taskLocate(ATM, x)), ATM_MC.slice(0, 6).map(mcx), ATM_MC.slice(6).map(mcx)], k) },
   { id: 'blut', icon: '🩸', title: 'Blut & Blutgerinnung', desc: 'Bestandteile des Blutes, ihre Aufgaben und wie eine Wunde verschlossen wird.', learn: true, levels: [
     { t: 'Begriffe zuordnen', d: 'Blutbestandteile beschriften und erkennen.', make: () => [bank(BLUT, 'Beschrifte die Bestandteile des Blutes.'), ...shuffle(BLUT_F).slice(0, 3).map(bluWhich), ...pick(BLUT_RF, 2).map(rf)] },
     { t: 'Finden & ordnen', d: 'Bestandteile finden, Blutgerinnung ordnen.', make: () => [...findMix(BLUT, 4), ...pick(BLUT_F, 2).map(bluWhat), taskOrder('Bringe die Blutgerinnung in die richtige Reihenfolge.', GER, true), ...pick(BLUT_RF, 3).map(rf), ...pick(BLUT_MC, 2).map(mcx)] },
     { t: 'Auswendig', d: 'Bestandteile selbst schreiben, ganze Blutgerinnung.', make: () => [...nameAll(BLUT, 2), typed(BLUT, 'Profi-Runde: Beschrifte die Bestandteile ohne Hilfe.'), ...shuffle(BLUT_F).slice(0, 3).map(bluType), taskOrder('Bringe die Blutgerinnung in die richtige Reihenfolge.', GER, false), ...pick(BLUT_MC, 2).map(mcx)] } ],
-    an: () => [taskLocate(BLUT, rnd(locable(BLUT))), bluWhich(rnd(BLUT_F)), rf(rnd(BLUT_RF))] },
+    an: k => pickMix([locable(BLUT).map(x => taskLocate(BLUT, x)), BLUT_F.map(bluWhich), BLUT_RF.map(rf), BLUT_MC.map(mcx)], k) },
   { id: 'kreis', icon: '❤️', title: 'Kreislauf, Gefässe & Herz', desc: 'Lungen- und Körperkreislauf, Arterien und Venen, Aufbau des Herzens.', learn: true, levels: [
     { t: 'Begriffe zuordnen', d: 'Herz beschriften, Lungen- oder Körperkreislauf.', make: () => [bank(HERZ, 'Beschrifte das Herz.'), taskSort(sortItems(KR_SORT, 6), 'Lungenkreislauf oder Körperkreislauf? Ordne zu.', KR_G), ...pick(KR_MC.slice(0, 4), 2).map(mcx)] },
     { t: 'Finden & sortieren', d: 'Teile des Herzens finden, Blutgefässe sortieren.', make: () => [...findMix(HERZ, 6), taskSort(sortItems(GF_SORT, 9), 'Arterien, Venen oder Kapillaren? Ordne zu.', GF_G), ...pick(HERZ_RF, 3).map(rf), ...pick(KR_MC, 2).map(mcx)] },
     { t: 'Auswendig', d: 'Herz ohne Hilfe beschriften, Weg des Blutes.', make: () => [...nameAll(HERZ, 4), typed(HERZ, 'Profi-Runde: Beschrifte das Herz ohne Hilfe.'), taskOrder('Bringe den Weg des Blutes durch das Herz in die richtige Reihenfolge.', HERZ_WEG, true), ...pick(HERZ_RF, 2).map(rf), ...pick(KR_MC.slice(4), 2).map(mcx)] } ],
-    an: () => [taskLocate(HERZ, rnd(locable(HERZ))), mcx(rnd(KR_MC)), rf(rnd(HERZ_RF))] },
+    an: k => pickMix([locable(HERZ).map(x => taskLocate(HERZ, x)), KR_MC.map(mcx), HERZ_RF.map(rf)], k) },
   { id: 'abgabe', icon: '♻️', title: 'Stoffabgabe', desc: 'Lunge, Darm, Nieren und Leber: Wie der Körper Abfallstoffe loswird.', learn: true, levels: [
     { t: 'Begriffe zuordnen', d: 'Entsorgungsorgane beschriften und erkennen.', make: () => [bank(ABG, 'Beschrifte die Entsorgungssysteme des Körpers.'), ...pick(ABG_F, 3).map(abgWhich), ...pick(ABG_MC, 2).map(mcx)] },
     { t: 'Finden & auswählen', d: 'Organe finden, Aufgaben wählen.', make: () => [...findMix(ABG, 5), ...pick(ABG_F, 3).map(abgWhat), ...pick(ABG_MC, 3).map(mcx)] },
     { t: 'Auswendig', d: 'Organe selbst schreiben.', make: () => [...nameAll(ABG, 3), typed(ABG, 'Profi-Runde: Beschrifte alle Entsorgungsorgane ohne Hilfe.'), ...pick(ABG_F, 3).map(abgType), ...pick(ABG_MC, 2).map(mcx)] } ],
-    an: () => [taskLocate(ABG, rnd(locable(ABG))), abgWhich(rnd(ABG_F)), mcx(rnd(ABG_MC))] }
+    an: k => pickMix([locable(ABG).map(x => taskLocate(ABG, x)), ABG_F.map(abgWhich), ABG_MC.map(mcx)], k) }
 ];
-function analysisTasks(sel) { return shuffle(CATS.filter(c => !sel || sel.includes(c.id)).flatMap(c => c.an().map(t => ({ cid: c.id, t })))); }
+// Standortbestimmung: 1 oder 2 Themen je 10 Aufgaben, 3 Themen je 8, 4 Themen je 6, ab 5 Themen je 5
+const perTopic = n => n <= 2 ? 10 : n === 3 ? 8 : n === 4 ? 6 : 5;
+// k Aufgaben aus mehreren Gruppen abwechselnd ziehen, damit die Aufgabenarten gemischt sind
+function pickMix(groups, k) { const g = groups.map(x => shuffle(x)).filter(x => x.length); const out = []; let i = 0;
+  while (out.length < k && g.some(x => x.length)) { const grp = g[i % g.length]; if (grp.length) out.push(grp.shift()); i++; } return out; }
+function analysisTasks(sel) { const cats = CATS.filter(c => !sel || sel.includes(c.id)); const k = perTopic(cats.length);
+  return shuffle(cats.flatMap(c => c.an(k).map(t => ({ cid: c.id, t })))); }
 function analysisSetup() { homeBtn.style.display = ''; stopReading(); const st = store.get(); const prev = st.an_sel || CATS.map(c => c.id);
-  app.innerHTML = `<div class="panel"><h2>🎯 Standortbestimmung</h2><p class="lead">Wähle die Themen aus, die ihr im Unterricht schon behandelt habt. Pro Thema bekommst du 3 Aufgaben.</p>
+  app.innerHTML = `<div class="panel"><h2>🎯 Standortbestimmung</h2><p class="lead">Wähle die Themen aus, die ihr im Unterricht schon behandelt habt.</p>
     <div class="ansel">${CATS.map(c => `<label class="anopt"><input type="checkbox" value="${c.id}" ${prev.includes(c.id) ? 'checked' : ''}><span>${c.icon} ${c.title}</span></label>`).join('')}</div>
     <div class="actions" style="justify-content:flex-start;margin-top:0"><button class="btn light" id="all">Alle wählen</button><button class="btn light" id="none">Keine</button></div>
     <p class="hint" id="anh" style="margin-top:10px"></p><div class="actions"><button class="btn light" id="hm">Zurück</button><button class="btn" id="go">Standortbestimmung starten →</button></div></div>`;
   const boxes = [...app.querySelectorAll('.ansel input')];
-  const upd = () => { const n = boxes.filter(b => b.checked).length; $('#go').disabled = !n; $('#anh').textContent = n ? `${n} ${n === 1 ? 'Thema' : 'Themen'} · ${n * 3} Aufgaben` : 'Wähle mindestens ein Thema.'; };
+  const upd = () => { const n = boxes.filter(b => b.checked).length; $('#go').disabled = !n; $('#anh').textContent = n ? `${n} ${n === 1 ? 'Thema' : 'Themen'} · ${n * perTopic(n)} Aufgaben (${perTopic(n)} pro Thema)` : 'Wähle mindestens ein Thema.'; };
   boxes.forEach(b => b.onchange = upd); upd();
   $('#all').onclick = () => { boxes.forEach(b => b.checked = true); upd(); }; $('#none').onclick = () => { boxes.forEach(b => b.checked = false); upd(); };
   $('#hm').onclick = home; $('#go').onclick = () => { const sel = boxes.filter(b => b.checked).map(b => b.value); store.put('an_sel', sel); runAnalysis(sel); }; window.scrollTo(0, 0); }
@@ -992,7 +998,7 @@ function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
 function home() { homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
   const lsBtn = `<button class="btn light" id="ls">📄 Mein Lernstand</button>`;
   const banner = an ? `<div class="anbanner"><div><b>🎯 Deine Standortbestimmung vom ${an.date}</b><br>${an.rec.length ? 'Vorschlag: Beginne mit ' + an.rec.map(id => '<b>' + CATS.find(c => c.id === id).title + '</b>').join(', ') + '. Diese Themen sind unten mit ⭐ markiert.' : 'Du warst überall sehr gut – super!'}</div><div class="anbtns"><button class="btn light" id="an">Nochmals testen</button>${lsBtn}</div></div>`
-    : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst 3 Aufgaben pro Thema. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns"><button class="btn" id="an">Standortbestimmung starten →</button>${lsBtn}</div></div>`;
+    : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst je nach Anzahl Themen 10 bis 40 Aufgaben. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns"><button class="btn" id="an">Standortbestimmung starten →</button>${lsBtn}</div></div>`;
   app.innerHTML = `<h2>Was möchtest du üben?</h2><p class="lead">Wähle ein Thema und eine Stufe. Beginne mit Stufe 1 und arbeite dich bis Stufe 3 hoch – dann kannst du alles auswendig. In Stufe 4 erklärst du alles in eigenen Worten.</p>${banner}<div class="grid">${CATS.map(c => `<div class="cat ${rec.includes(c.id) ? 'rec' : ''}">${rec.includes(c.id) ? '<div class="recbadge">⭐ Hier anfangen</div>' : ''}<div class="ic">${c.icon}</div><h3>${c.title}</h3><p>${c.desc}</p>${c.learn ? `<button class="lv learn" data-learn="${c.id}"><span class="n">📖</span><span class="t">Lernen${st[c.id + '_quiz'] ? ' ✅' : ''}<small>${st[c.id + '_quiz'] ? 'Verständnisfragen geschafft' : 'Zuerst lesen, dann Verständnisfragen'}</small></span></button>` : ''}${c.levels.map((l, i) => { const lk = lockInfo(c.id, i, st);
       return `<button class="lv ${lk ? 'locked' : ''}" data-c="${c.id}" data-l="${i}" ${lk ? 'data-lock="1"' : ''}><span class="n">${lk ? '🔒' : i + 1}</span><span class="t">${l.t}<small>${lk || l.d}</small></span>${lk ? '' : starHTML(starsFor(st[c.id + i] || 0))}</button>`; }).join('')}</div>`).join('')}</div>
     <div class="legend"><span>★★★ ab 90 %</span><span>★★ ab 70 %</span><span>★ ab 50 %</span><span>🔒 noch gesperrt</span><span>Dein Fortschritt wird auf diesem Laptop gespeichert.</span></div>`;
