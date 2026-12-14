@@ -186,6 +186,7 @@ li.chunk{display:block}
 .kp label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#fff;cursor:pointer}.kp input{width:20px;height:20px;flex:none;margin-top:2px}
 .kp .found{color:var(--good);font-size:13px;font-weight:700;white-space:nowrap}
 .ansel{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:12px 0}.anopt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600}.anopt input{width:20px;height:20px}
+.slot.no{flex-direction:row;gap:4px}.slot .xm{font-weight:800;color:var(--bad)}.slot.no input{border-color:var(--bad)}
 .scard.txt{width:190px;padding:8px;cursor:grab}.scard.txt .scap{font-size:14px;margin:0}.sdrop .scard.txt{width:auto}
 </style>
 <header>
@@ -229,38 +230,49 @@ const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : 
 function diagramHTML(D) { return `<div class="diagram" id="dia"><img src="${IMG[D.img]}" alt=""></div>`; }
 /* ---------- Aufgabentypen ---------- */
 // Jede Aufgabe: { render(el, done) } ; done(punkte, max)
-function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; D: {parts:[{name,alt,sx,sy}], html, w,h}
+function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felder werden markiert und müssen verbessert werden
   return { max: D.parts.filter(p => !p.given).length, render(el, done) {
-    const parts = D.parts; let sel = null; const val = {};
+    const parts = D.parts; let sel = null; const val = {}; const okSet = new Set(); const spell = []; let first = null, round = 0;
+    const max = parts.filter(p => !p.given).length, base = 'slot' + (opts.wide ? ' wide' : '');
     el.innerHTML = `<div class="q">${opts.q || 'Beschrifte die Abbildung.'}</div><div class="hint">${mode === 'bank' ? 'Klicke einen Begriff an und dann das passende Feld (oder ziehe ihn hinein). Klicke ein besetztes Feld, um den Begriff zurückzunehmen.' : 'Schreibe die fehlenden Begriffe in die Felder. Kleine Schreibfehler zählen noch als richtig.'}</div>
       ${D.html}${mode === 'bank' ? '<div class="bank" id="bank"></div>' : ''}<div id="fb"></div><div class="actions"><button class="btn" id="chk">Überprüfen</button></div>`;
-    const dia = el.querySelector('#dia');
-    parts.forEach((p, i) => { const s = document.createElement('div'); s.className = 'slot' + (opts.wide ? ' wide' : '') + (p.given ? ' given' : ''); s.style.left = pc(p.sx, D.w); s.style.top = pc(p.sy, D.h); s.dataset.i = i;
-      if (p.given) s.textContent = p.name; else if (mode === 'type') { s.innerHTML = '<input type="text" autocomplete="off" spellcheck="false" aria-label="Feld ' + (i + 1) + '">'; } else s.innerHTML = '&nbsp;';
+    const dia = el.querySelector('#dia'); const btn = el.querySelector('#chk');
+    const inputHTML = (i, v, ph) => `<input type="text" autocomplete="off" spellcheck="false" aria-label="Feld ${+i + 1}" value="${esc(v || '')}" placeholder="${esc(ph || '')}">`;
+    parts.forEach((p, i) => { const s = document.createElement('div'); s.className = base + (p.given ? ' given' : ''); s.style.left = pc(p.sx, D.w); s.style.top = pc(p.sy, D.h); s.dataset.i = i;
+      if (p.given) s.textContent = p.name; else if (mode === 'type') s.innerHTML = inputHTML(i); else s.innerHTML = '&nbsp;';
       dia.appendChild(s); });
     const bank = el.querySelector('#bank');
-    const fillSlot = (s, word) => { const i = s.dataset.i; if (val[i]) bank.querySelector(`[data-w="${CSS.escape(val[i])}"]`)?.classList.remove('used'); val[i] = word; s.textContent = word; s.classList.add('filled'); bank.querySelector(`[data-w="${CSS.escape(word)}"]`).classList.add('used'); };
+    const chipOf = w => bank.querySelector(`[data-w="${CSS.escape(w)}"]`);
+    const fillSlot = (s, word) => { const i = s.dataset.i; if (okSet.has(i)) return; if (val[i]) chipOf(val[i])?.classList.remove('used'); val[i] = word; s.textContent = word; s.className = base + ' filled'; chipOf(word).classList.add('used'); };
     if (bank) { const words = shuffle([...new Set(parts.filter(p => !p.given).map(p => p.name)), ...(opts.extra || [])]);
       words.forEach(w => { const c = document.createElement('div'); c.className = 'chip'; c.textContent = w; c.dataset.w = w; c.draggable = true;
         c.onclick = () => { bank.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); sel = (sel === w) ? null : w; if (sel) c.classList.add('sel'); };
         c.ondragstart = e => { e.dataTransfer.setData('text/plain', w); }; bank.appendChild(c); });
       dia.querySelectorAll('.slot:not(.given)').forEach(s => {
-        s.onclick = () => { if (s.classList.contains('ok') || s.classList.contains('no')) return; const i = s.dataset.i;
+        s.onclick = () => { const i = s.dataset.i; if (okSet.has(i)) return;
           if (sel) { fillSlot(s, sel); sel = null; bank.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); }
-          else if (val[i]) { bank.querySelector(`[data-w="${CSS.escape(val[i])}"]`).classList.remove('used'); delete val[i]; s.innerHTML = '&nbsp;'; s.classList.remove('filled'); } };
-        s.ondragover = e => { e.preventDefault(); s.classList.add('over'); }; s.ondragleave = () => s.classList.remove('over');
+          else if (val[i]) { chipOf(val[i]).classList.remove('used'); delete val[i]; s.innerHTML = '&nbsp;'; s.className = base; } };
+        s.ondragover = e => { e.preventDefault(); if (!okSet.has(s.dataset.i)) s.classList.add('over'); }; s.ondragleave = () => s.classList.remove('over');
         s.ondrop = e => { e.preventDefault(); s.classList.remove('over'); fillSlot(s, e.dataTransfer.getData('text/plain')); }; }); }
-    el.querySelector('#chk').onclick = () => { let pts = 0, close = [], spell = [];
-      dia.querySelectorAll('.slot:not(.given)').forEach(s => { const p = parts[s.dataset.i];
-        let ans = mode === 'type' ? s.querySelector('input').value : (val[s.dataset.i] || ''); let r;
-        if (mode === 'bank') r = ans === p.name ? 'exact' : false; else r = check(ans, p.name, p.alt);
-        if (r) { pts++; if (r === 'close') spell.push(spellItem(ans, p.name, p.spellOk)); }
-        s.className = 'slot' + (opts.wide ? ' wide' : '') + (r === 'close' ? ' warn' : r ? ' ok' : ' no');
-        s.innerHTML = (r ? '✓ ' : '✗ ') + esc(p.name); s.title = r ? '' : 'Deine Antwort: ' + (ans || '(leer)'); });
-      if (bank) bank.style.display = 'none'; const wrongs = [...dia.querySelectorAll('.slot.no')].length;
-      const max = parts.filter(p => !p.given).length;
-      el.querySelector('#fb').innerHTML = `<div class="fb ${pts === max ? 'ok' : 'no'}">${pts} von ${max} richtig.${wrongs ? '<span class="why">Rot markierte Felder zeigen jetzt die richtige Lösung.</span>' : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
-      const b = el.querySelector('#chk'); b.textContent = 'Weiter →'; b.onclick = () => done(pts, max); gateNext(el, b, spell); }; } }; }
+    const run = () => { round++; let pts = 0, wrong = 0;
+      dia.querySelectorAll('.slot:not(.given)').forEach(s => { const i = s.dataset.i, p = parts[i]; if (okSet.has(i)) { pts++; return; }
+        const ans = mode === 'type' ? s.querySelector('input').value : (val[i] || '');
+        const r = mode === 'bank' ? (ans === p.name ? 'exact' : false) : check(ans, p.name, p.alt);
+        if (r) { okSet.add(i); pts++; if (r === 'close') spell.push(spellItem(ans, p.name, p.spellOk)); s.className = base + (r === 'close' ? ' warn' : ' ok'); s.innerHTML = '✓ ' + esc(p.name); s.title = ''; return; }
+        wrong++; s.className = base + ' no';
+        if (mode === 'type') { const ph = round >= 4 ? p.name : round >= 2 ? p.name.slice(0, round - 1) + '…' : '';
+          s.innerHTML = '<span class="xm">✗</span>' + inputHTML(i, round >= 2 ? '' : ans, ph); s.querySelector('input').oninput = () => s.classList.remove('no'); }
+        else { if (val[i]) { chipOf(val[i]).classList.remove('used'); delete val[i]; } s.innerHTML = '✗'; } });
+      if (first === null) first = pts;
+      if (wrong) {
+        el.querySelector('#fb').innerHTML = `<div class="fb no">${pts} von ${max} richtig.<span class="why">Verbessere die Felder mit dem roten ✗ und prüfe nochmals.${mode === 'type' && round >= 2 ? ' Im Feld siehst du jetzt einen Tipp.' : ''}</span></div>`;
+        btn.textContent = 'Nochmals prüfen'; const f = dia.querySelector('.slot.no input'); if (f) f.focus();
+      } else {
+        el.querySelector('#fb').innerHTML = `<div class="fb ok">Alles richtig!${first < max ? `<span class="why">Beim ersten Versuch hattest du ${first} von ${max} richtig – das zählt für die Punkte.</span>` : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
+        if (bank) bank.style.display = 'none'; btn.textContent = 'Weiter →'; btn.onclick = () => done(first, max); gateNext(el, btn, spell); } };
+    btn.onclick = run;
+    if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) btn.click(); });
+  } }; }
 
 function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc(p.p[0], D.w)};top:${pc(p.p[1], D.h)}"></div>`).join(''); }
 function taskLocate(D, part) { return { max: 1, render(el, done) {
