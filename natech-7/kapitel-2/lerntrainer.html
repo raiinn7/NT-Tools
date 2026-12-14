@@ -270,7 +270,7 @@ function taskName(D, part, mode) { // mode 'choose' | 'type'
     const others = shuffle([...new Set(D.parts.filter(p => p.name !== part.name).map(p => p.name))]).slice(0, 3);
     el.innerHTML = `<div class="q">Wie heisst der markierte Teil?</div>${diagramHTML(D)}${mode === 'choose' ? '<div class="opts" id="opts"></div>' : '<div class="typerow"><input id="inp" autocomplete="off" spellcheck="false" placeholder="Name eintippen …"><button class="btn" id="ok">Prüfen</button></div>'}<div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
     const dia = el.querySelector('#dia'); const i = D.parts.indexOf(part);
-    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc(part.p[0], D.w)};top:${pc(part.p[1], D.h)}"></div>`);
+    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc((part.q || part.s)[0], D.w)};top:${pc((part.q || part.s)[1], D.h)}"></div>`);
     const finish = (r, yours) => { const ok = !!r; const spell = r === 'close' ? [{ yours: yours.trim(), right: part.name }] : [];
       el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : ok ? `<div class="fb ok">Richtig!</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(part.name)}</b></span></div>`;
       const b = el.querySelector('#nx'); b.onclick = () => done(ok ? 1 : 0, 1); gateNext(el, b, spell); };
@@ -387,7 +387,8 @@ const others = (list, x, n = 3) => pick(list.filter(y => y !== x), n);
 const RF = (stmt, ok, why) => taskMC(`Stimmt das?${L(stmt)}`, ok ? 'Richtig' : 'Falsch', [ok ? 'Falsch' : 'Richtig'], { why });
 const rf = x => RF(x[0], x[1], x[2]);
 const mcx = x => taskMC(x[0], x[1], x[2], x[3] ? { why: x[3] } : {});
-// Abbildung zum Beschriften: Teile mit given werden angezeigt, noLoc kommen in «Wo ist …?» nicht vor
+// Abbildung zum Beschriften: Teile mit given werden angezeigt, noLoc kommen in «Wo ist …?» nicht vor.
+// p = Punkt auf dem Teil («Wo ist …?»), s = Beschriftungsfeld, q = Punkt auf der Linie für «Wie heisst …?» (sonst s)
 const askable = D => D.parts.filter(p => !p.given);
 const locable = D => D.parts.filter(p => !p.given && !p.noLoc);
 function findMix(D, n, typed) { const loc = shuffle(locable(D)).slice(0, Math.ceil(n / 2)); const nam = shuffle(askable(D).filter(p => !loc.includes(p) && !p.noLoc)).slice(0, n - loc.length);
@@ -738,8 +739,8 @@ const ABG = { img: 'abgabe', w: 1488, h: 1160, parts: [
   { name: 'Lunge', alt: ['lunge', 'lungen'], p: [630, 255], s: [150, 112] },
   { name: 'Leber', alt: ['leber'], p: [573, 648], s: [150, 575] },
   { name: 'Dickdarm', alt: ['dickdarm'], p: [570, 819], s: [150, 727] },
-  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 700] },
-  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 835] },
+  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 700], q: [1300, 735] },
+  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 835], q: [1300, 817] },
   { name: 'Harnblase', alt: ['harnblase', 'blase'], p: [730, 1028], s: [1340, 1028] } ] };
 const ABG_F = [
   ['Lunge', 'Über sie atmest du Kohlenstoffdioxid und Wasserdampf aus.'],
