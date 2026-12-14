@@ -1,13 +1,14 @@
 # NT-Tools
 
-Lern- und Übungstools für Natur und Technik (7. Klasse).
+Lern- und Übungstools für Natur und Technik, gegliedert nach Lehrmittel und Kapitel.
 
-| Kapitel | Inhalt |
-|---|---|
-| [Kapitel 1](kapitel-1/) | Naturwissenschaften erkunden – NT Lerntrainer (Lernspiele: eigenes Repository «Lernspiele») |
-| [Kapitel 2](kapitel-2/) | – |
-| [Kapitel 3](kapitel-3/) | – |
-| [Kapitel 4](kapitel-4/) | – |
-| [Kapitel 5](kapitel-5/) | – |
+```
+index.html            Startseite: NaTech 7, 8, 9
+natech-7/             NaTech 7 (7. Klasse)
+  kapitel-1/          Naturwissenschaften erkunden – NT Lerntrainer
+  kapitel-2/ … 5/
+natech-8/             NaTech 8 (8. Klasse)
+natech-9/             NaTech 9 (9. Klasse)
+```
 
-Die Startseite ist `index.html`. Jedes Kapitel hat einen eigenen Ordner mit einer Übersichtsseite.
+Die Lernspiele (Quiz Live, Memory) sind im eigenen Repository «Lernspiele».
