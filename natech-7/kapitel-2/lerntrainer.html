@@ -187,6 +187,8 @@ li.chunk{display:block}
 .kp .found{color:var(--good);font-size:13px;font-weight:700;white-space:nowrap}
 .ansel{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:12px 0}.anopt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600}.anopt input{width:20px;height:20px}
 .slot.no{flex-direction:row;gap:4px}.slot .xm{font-weight:800;color:var(--bad)}.slot.no input{border-color:var(--bad)}
+.lfig img,.picbox img{cursor:zoom-in}.zoomov{position:fixed;inset:0;background:rgba(10,20,25,.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.zoomov img{max-width:100%;max-height:100%;background:#fff;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}.zoomov .zx{position:fixed;top:12px;right:18px;color:#fff;font-size:34px;font-weight:700;line-height:1}
 .scard.txt{width:190px;padding:8px;cursor:grab}.scard.txt .scap{font-size:14px;margin:0}.sdrop .scard.txt{width:auto}
 </style>
 <header>
@@ -287,7 +289,7 @@ function taskName(D, part, mode) { // mode 'choose' | 'type'
     const others = shuffle([...new Set(D.parts.filter(p => p.name !== part.name).map(p => p.name))]).slice(0, 3);
     el.innerHTML = `<div class="q">Wie heisst der markierte Teil?</div>${diagramHTML(D)}${mode === 'choose' ? '<div class="opts" id="opts"></div>' : '<div class="typerow"><input id="inp" autocomplete="off" spellcheck="false" placeholder="Name eintippen …"><button class="btn" id="ok">Prüfen</button></div>'}<div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
     const dia = el.querySelector('#dia'); const i = D.parts.indexOf(part);
-    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc((part.q || part.s)[0], D.w)};top:${pc((part.q || part.s)[1], D.h)}"></div>`);
+    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc(part.p[0], D.w)};top:${pc(part.p[1], D.h)}"></div>`);
     const finish = (r, yours) => { const ok = !!r; const spell = r === 'close' ? [{ yours: yours.trim(), right: part.name }] : [];
       el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : ok ? `<div class="fb ok">Richtig!</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(part.name)}</b></span></div>`;
       const b = el.querySelector('#nx'); b.onclick = () => done(ok ? 1 : 0, 1); gateNext(el, b, spell); };
@@ -422,14 +424,14 @@ const QUIZ_PASS = 5; // von 6
 
 /* ---------- 1 Organe & Haut ---------- */
 const ORG = { img: 'organe', w: 890, h: 1100, parts: [
-  { name: 'Gehirn', alt: ['gehirn', 'hirn'], p: [400, 110], s: [110, 82], q: [18, 82] },
+  { name: 'Gehirn', alt: ['gehirn', 'hirn'], p: [351, 82], s: [110, 82], q: [18, 82] },
   { name: 'Lunge', alt: ['lunge', 'lungen', 'lungenflügel'], p: [333, 407], s: [110, 407], q: [18, 407] },
   { name: 'Herz', alt: ['herz'], p: [413, 499], s: [110, 499], q: [18, 499] },
   { name: 'Leber', alt: ['leber'], p: [313, 577], s: [110, 577], q: [18, 577] },
-  { name: 'Nieren', alt: ['nieren', 'niere'], p: [335, 645], s: [110, 652], q: [18, 652] },
+  { name: 'Nieren', alt: ['nieren', 'niere'], p: [459, 651], s: [110, 652], q: [18, 652] },
   { name: 'Magen', alt: ['magen'], p: [470, 577], s: [790, 577], q: [870, 577] },
   { name: 'Dickdarm', alt: ['dickdarm'], p: [505, 701], s: [790, 701], q: [870, 701] },
-  { name: 'Dünndarm', alt: ['dünndarm', 'duenndarm'], p: [450, 785], s: [790, 785], q: [870, 785] } ] };
+  { name: 'Dünndarm', alt: ['dünndarm', 'duenndarm'], p: [443, 784], s: [790, 785], q: [870, 785] } ] };
 const ORG_F = [
   ['Gehirn', 'Bewusstsein und Steuerung: Es steuert den ganzen Körper.'],
   ['Herz', 'Blutpumpe: Es versorgt alle Körperteile mit lebenswichtigen Stoffen.'],
@@ -496,7 +498,7 @@ QUIZ.organe = () => [
 
 /* ---------- 2 Knochen, Gelenke & Muskeln ---------- */
 const GEL = { img: 'gelenk', w: 1228, h: 652, parts: [
-  { name: 'Knochen', alt: ['knochen'], p: [575, 265], s: [110, 74], q: [10, 74] },
+  { name: 'Knochen', alt: ['knochen'], p: [503, 200], s: [110, 74], q: [10, 74] },
   { name: 'Knorpel', alt: ['knorpel'], p: [522, 328], s: [110, 230], q: [10, 230] },
   { name: 'Gelenkspalt', alt: ['gelenkspalt'], p: [486, 333], s: [110, 333], noLoc: true, q: [10, 333] },
   { name: 'Gelenkflüssigkeit', alt: ['gelenkflüssigkeit', 'gelenkfluessigkeit', 'gelenkschmiere'], p: [436, 354], s: [110, 411], q: [10, 411] },
@@ -702,8 +704,8 @@ const HERZ = { img: 'herz', w: 1003, h: 700, parts: [
   { name: 'Aorta', alt: ['aorta', 'körperarterie', 'koerperarterie'], p: [464, 130], s: [700, 100], q: [785, 100] },
   { name: 'Lungenarterie', alt: ['lungenarterie'], p: [583, 198], s: [700, 172], q: [785, 172] },
   { name: 'Lungenvene', alt: ['lungenvene', 'lungenvenen'], p: [613, 286], s: [700, 243], q: [785, 243] },
-  { name: 'rechte Herzhälfte', alt: ['rechte herzhälfte', 'rechte herzhaelfte', 'rechte hälfte'], p: [0, 0], s: [100, 213], noLoc: true },
-  { name: 'linke Herzhälfte', alt: ['linke herzhälfte', 'linke herzhaelfte', 'linke hälfte'], p: [0, 0], s: [900, 213], noLoc: true },
+  { name: 'rechte Herzhälfte', alt: ['rechte herzhälfte', 'rechte herzhaelfte', 'rechte hälfte'], p: [170, 214], s: [100, 213], noLoc: true },
+  { name: 'linke Herzhälfte', alt: ['linke herzhälfte', 'linke herzhaelfte', 'linke hälfte'], p: [818, 214], s: [900, 213], noLoc: true },
   { name: 'rechter Vorhof', alt: ['rechter vorhof'], p: [330, 325], s: [100, 325], q: [20, 325] },
   { name: 'linker Vorhof', alt: ['linker vorhof'], p: [572, 325], s: [900, 325], q: [965, 325] },
   { name: 'rechte Kammer', alt: ['rechte kammer', 'rechte herzkammer'], p: [383, 507], s: [100, 507], q: [20, 507] },
@@ -756,8 +758,8 @@ const ABG = { img: 'abgabe', w: 1488, h: 1160, parts: [
   { name: 'Lunge', alt: ['lunge', 'lungen'], p: [630, 255], s: [150, 112], q: [37, 112] },
   { name: 'Leber', alt: ['leber'], p: [573, 648], s: [150, 575], q: [37, 575] },
   { name: 'Dickdarm', alt: ['dickdarm'], p: [570, 819], s: [150, 727], q: [37, 727] },
-  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 700], q: [1440, 735] },
-  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 835], q: [1440, 817] },
+  { name: 'Nieren', alt: ['nieren', 'niere'], p: [843, 698], s: [1340, 738], q: [1440, 735] },
+  { name: 'Harnleiter', alt: ['harnleiter'], p: [700, 817], s: [1340, 817], q: [1440, 817] },
   { name: 'Harnblase', alt: ['harnblase', 'blase'], p: [730, 1028], s: [1340, 1028], q: [1440, 1028] } ] };
 const ABG_F = [
   ['Lunge', 'Über sie atmest du Kohlenstoffdioxid und Wasserdampf aus.'],
@@ -1032,6 +1034,11 @@ function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = 
     w.task.render(box.querySelector('#task'), (pp, mm) => { if (pp === mm) w.fixed = true; summary(); }); };
   next(); }
 home();
+// Bilder im Lernteil antippen → gross anzeigen
+document.addEventListener('click', e => { const im = e.target.closest('.lfig img, .picbox img'); if (!im) return;
+  const ov = document.createElement('div'); ov.className = 'zoomov'; ov.innerHTML = `<span class="zx">✕</span><img src="${im.src}" alt="">`;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc_); }; const esc_ = k => { if (k.key === 'Escape') close(); };
+  ov.onclick = close; document.addEventListener('keydown', esc_); document.body.appendChild(ov); });
 </script>
 
 </body></html>
