@@ -294,7 +294,7 @@ function taskName(D, part, mode) { // mode 'choose' | 'type'
     if (mode === 'choose') { const o = el.querySelector('#opts'); shuffle([part.name, ...others]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
       b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; o.querySelectorAll('.opt').forEach(x => { if (x.textContent === part.name) x.classList.add('ok'); }); if (n !== part.name) b.classList.add('no'); finish(n === part.name ? 'exact' : false); }; o.appendChild(b); }); }
     else { const inp = el.querySelector('#inp'); const go = () => { if (el.dataset.answered || !inp.value.trim()) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true; finish(check(inp.value, part.name, part.alt), inp.value); };
-      el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 50); } } }; }
+      el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } } }; }
 function taskMC(q, correct, wrong, opts = {}) { return { max: 1, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.sub ? '<div class="hint">' + opts.sub + '</div>' : ''}<div class="opts" id="opts"></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const o = el.querySelector('#opts'); shuffle([correct, ...wrong.slice(0, 3)]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
@@ -308,14 +308,14 @@ function taskType(q, name, alts, opts = {}) { return { max: 1, render(el, done) 
     const spell = r === 'close' ? [{ yours: inp.value.trim(), right: name }] : [];
     el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : r ? `<div class="fb ok">Richtig!${opts.why ? '<span class="why">' + opts.why + '</span>' : ''}</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(name)}</b>${opts.why ? '<br>' + opts.why : ''}</span></div>`;
     const nb = el.querySelector('#nx'); nb.onclick = () => done(r ? 1 : 0, 1); gateNext(el, nb, spell); };
-  el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 50); } }; }
+  el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } }; }
 function taskNumber(q, answer, opts = {}) { return { max: 1, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.calc ? '<div class="calc">' + opts.calc + '</div>' : ''}<div class="typerow"><input id="inp" inputmode="decimal" autocomplete="off" placeholder="Zahl eintippen …" style="max-width:240px"><span style="align-self:center;font-size:19px">${opts.unit || ''}</span><button class="btn" id="ok">Prüfen</button></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const inp = el.querySelector('#inp'); const go = () => { const v = parseFloat(inp.value.replace(',', '.').replace(/[^0-9.\-]/g, '')); if (el.dataset.answered || isNaN(v)) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true;
     const ok = Math.abs(v - answer) < 1e-9;
     el.querySelector('#fb').innerHTML = ok ? `<div class="fb ok">Richtig!<span class="why">${opts.why || ''}</span></div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${String(answer).replace('.', '.')}${opts.unit ? ' ' + opts.unit : ''}</b><br>${opts.why || ''}</span></div>`;
     const nb = el.querySelector('#nx'); nb.style.display = ''; nb.onclick = () => done(ok ? 1 : 0, 1); nb.focus(); };
-  el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 50); } }; }
+  el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } }; }
 function taskOrder(q, steps, fixedFirstLast) { const movable = fixedFirstLast ? steps.slice(1, -1) : steps.slice();
   return { max: movable.length, render(el, done) { let placed = []; const pool = shuffle(movable);
     el.innerHTML = `<div class="q">${q}</div><div class="hint">Klicke die Schritte in der richtigen Reihenfolge an. Klicke rechts einen Schritt, um ihn zurückzulegen.</div><div class="order"><div><h4>Schritte</h4><div id="pool"></div></div><div><h4>Deine Reihenfolge</h4><div id="seq"></div></div></div><div id="fb"></div><div class="actions"><button class="btn" id="chk" disabled>Überprüfen</button></div>`;
@@ -993,6 +993,7 @@ const UNLOCK = 70;
 function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
   if (c.learn && !st[cid + '_quiz']) return 'Zuerst «Lernen» und die Verständnisfragen';
   if (!c.learn && li === 2 && (st[cid + '1'] || 0) < UNLOCK) return 'Schalte frei: Stufe 2 mit mind. 70 % (★★)';
+  if (li === 2) { const a = st[cid + '0'] || 0, b = st[cid + '1'] || 0; if (!((a >= 90 && b >= UNLOCK) || (b >= 90 && a >= UNLOCK))) return 'Schalte frei: Stufe 1 oder 2 mit ★★★ (mind. 90 %) und die andere mit mind. 70 % (★★)'; }
   if (li === 3 && (st[cid + '2'] || 0) < UNLOCK) return 'Schalte frei: Stufe 3 mit mind. 70 % (★★)';
   return ''; }
 function home() { homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
@@ -1013,7 +1014,7 @@ function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = 
     t.render(box.querySelector('#task'), (p, m) => { if (p < m) { const q = box.querySelector('.q'); const calc = box.querySelector('.calc');
         wrong.push({ task: t, label: (q ? q.innerText.replace(/\s+/g, ' ').trim() : 'Aufgabe') + (calc ? ' ' + calc.innerText : ''), nr: k + 1, pts: p, max: m, fixed: false }); }
       pts += p; max += m; k++; next(); }); };
-  const p = () => Math.round(pts / total * 100); const wasLocked = li < cat.levels.length - 1 && !!lockInfo(cid, li + 1, store.get());
+  const p = () => Math.round(pts / total * 100); const lockedBefore = cat.levels.map((_, k) => !!lockInfo(cid, k, store.get())); const newlyOpen = () => lockedBefore.findIndex((l, k) => l && !lockInfo(cid, k, store.get()));
   const finish = () => { store.set(cid + li, p()); const st = store.get(); store.put(cid + li + '_n', (st[cid + li + '_n'] || 0) + 1); store.put(cid + li + '_t', (st[cid + li + '_t'] || 0) + tasks.length); store.put(cid + '_last', today()); summary(); };
   const summary = () => { const pr = p(); const s = starsFor(pr);
     const msg = pr === 100 ? 'Perfekt! Du kannst alles.' : pr >= 90 ? 'Super gemacht!' : pr >= 70 ? 'Gut! Noch ein bisschen üben.' : pr >= 50 ? 'Du bist auf dem Weg. Übe weiter!' : 'Übe diese Stufe noch einmal.';
@@ -1022,7 +1023,7 @@ function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = 
     const list = wrong.length ? `<div class="review"><h3>${open ? 'Das war noch nicht richtig – verbessere es hier:' : 'Alles verbessert – super! 💪'}</h3>
       <p class="hint" style="margin:0 0 10px">Verbessern hilft dir beim Lernen. Deine Punkte bleiben aber gleich. Für mehr Sterne musst du die Stufe nochmals machen.</p>
       ${wrong.map((w, i) => `<div class="rv ${w.fixed ? 'done' : ''}"><span class="rvnr">${w.nr}</span><span class="rvq">${esc(w.label)}${w.max > 1 ? ` <small>(${w.pts} von ${w.max} richtig)</small>` : ''}</span>${w.fixed ? '<span class="rvok">✓ verbessert</span>' : `<button class="btn" data-i="${i}">Verbessern</button>`}</div>`).join('')}</div>` : '';
-    app.innerHTML = `<div class="panel result"><div class="info">${head}</div><div class="big">${pts} / ${total}</div>${starHTML(s)}<p style="font-size:20px;font-weight:600">${msg}</p>${wasLocked && !lockInfo(cid, li + 1, store.get()) ? `<div class="unlock">🔓 Stufe ${li + 2} ist jetzt freigeschaltet!</div>` : ''}${list}<div class="actions" style="justify-content:center"><button class="btn light" id="hm">Zur Übersicht</button><button class="btn light" id="ag">Nochmals üben</button>${nextLvl}</div></div>`;
+    app.innerHTML = `<div class="panel result"><div class="info">${head}</div><div class="big">${pts} / ${total}</div>${starHTML(s)}<p style="font-size:20px;font-weight:600">${msg}</p>${newlyOpen() >= 0 ? `<div class="unlock">🔓 Stufe ${newlyOpen() + 1} ist jetzt freigeschaltet!</div>` : ''}${list}<div class="actions" style="justify-content:center"><button class="btn light" id="hm">Zur Übersicht</button><button class="btn light" id="ag">Nochmals üben</button>${nextLvl}</div></div>`;
     $('#hm').onclick = home; $('#ag').onclick = () => start(cid, li); if (nextLvl) $('#nl').onclick = () => start(cid, li + 1);
     app.querySelectorAll('.rv button').forEach(b => b.onclick = () => redo(wrong[b.dataset.i])); window.scrollTo(0, 0); };
   const redo = w => { const box = document.createElement('div'); box.className = 'panel';
