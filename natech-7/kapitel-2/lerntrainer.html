@@ -276,7 +276,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
     if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) btn.click(); });
   } }; }
 
-function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc(p.p[0], D.w)};top:${pc(p.p[1], D.h)}"></div>`).join(''); }
+function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc((p.q || p.s)[0], D.w)};top:${pc((p.q || p.s)[1], D.h)}"></div>`).join(''); }
 function taskLocate(D, part) { return { max: 1, render(el, done) {
   el.innerHTML = `<div class="q">Wo ist: <span style="color:var(--sel)">${esc(part.name)}</span>?</div><div class="hint">Klicke auf den richtigen Punkt.</div>${diagramHTML(D)}<div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const dia = el.querySelector('#dia'); dia.insertAdjacentHTML('beforeend', markersHTML(D, ''));
@@ -289,7 +289,7 @@ function taskName(D, part, mode) { // mode 'choose' | 'type'
     const others = shuffle([...new Set(D.parts.filter(p => p.name !== part.name).map(p => p.name))]).slice(0, 3);
     el.innerHTML = `<div class="q">Wie heisst der markierte Teil?</div>${diagramHTML(D)}${mode === 'choose' ? '<div class="opts" id="opts"></div>' : '<div class="typerow"><input id="inp" autocomplete="off" spellcheck="false" placeholder="Name eintippen …"><button class="btn" id="ok">Prüfen</button></div>'}<div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
     const dia = el.querySelector('#dia'); const i = D.parts.indexOf(part);
-    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc(part.p[0], D.w)};top:${pc(part.p[1], D.h)}"></div>`);
+    dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc((part.q || part.s)[0], D.w)};top:${pc((part.q || part.s)[1], D.h)}"></div>`);
     const finish = (r, yours) => { const ok = !!r; const spell = r === 'close' ? [{ yours: yours.trim(), right: part.name }] : [];
       el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : ok ? `<div class="fb ok">Richtig!</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(part.name)}</b></span></div>`;
       const b = el.querySelector('#nx'); b.onclick = () => done(ok ? 1 : 0, 1); gateNext(el, b, spell); };
@@ -502,7 +502,7 @@ const GEL = { img: 'gelenk', w: 1228, h: 652, parts: [
   { name: 'Knorpel', alt: ['knorpel'], p: [522, 328], s: [110, 230], q: [10, 230] },
   { name: 'Gelenkspalt', alt: ['gelenkspalt'], p: [486, 333], s: [110, 333], noLoc: true, q: [10, 333] },
   { name: 'Gelenkflüssigkeit', alt: ['gelenkflüssigkeit', 'gelenkfluessigkeit', 'gelenkschmiere'], p: [436, 354], s: [110, 411], q: [10, 411] },
-  { name: 'Knochen', p: [511, 461], s: [110, 603], given: true },
+  { name: 'Knochen', p: [511, 461], s: [110, 603], q: [10, 603], given: true },
   { name: 'Bänder', alt: ['bänder', 'baender', 'band'], p: [689, 199], s: [1120, 73], q: [1218, 73] },
   { name: 'Muskel', alt: ['muskel', 'muskeln'], p: [754, 198], s: [1120, 138], q: [1218, 138] },
   { name: 'Sehnen', alt: ['sehnen', 'sehne'], p: [754, 350], s: [1120, 413], q: [1218, 413] } ] };
@@ -704,8 +704,8 @@ const HERZ = { img: 'herz', w: 1003, h: 700, parts: [
   { name: 'Aorta', alt: ['aorta', 'körperarterie', 'koerperarterie'], p: [464, 130], s: [700, 100], q: [785, 100] },
   { name: 'Lungenarterie', alt: ['lungenarterie'], p: [583, 198], s: [700, 172], q: [785, 172] },
   { name: 'Lungenvene', alt: ['lungenvene', 'lungenvenen'], p: [613, 286], s: [700, 243], q: [785, 243] },
-  { name: 'rechte Herzhälfte', alt: ['rechte herzhälfte', 'rechte herzhaelfte', 'rechte hälfte'], p: [170, 214], s: [100, 213], noLoc: true },
-  { name: 'linke Herzhälfte', alt: ['linke herzhälfte', 'linke herzhaelfte', 'linke hälfte'], p: [818, 214], s: [900, 213], noLoc: true },
+  { name: 'rechte Herzhälfte', alt: ['rechte herzhälfte', 'rechte herzhaelfte', 'rechte hälfte'], p: [170, 214], s: [100, 213], q: [22, 214], noLoc: true },
+  { name: 'linke Herzhälfte', alt: ['linke herzhälfte', 'linke herzhaelfte', 'linke hälfte'], p: [818, 214], s: [900, 213], q: [965, 214], noLoc: true },
   { name: 'rechter Vorhof', alt: ['rechter vorhof'], p: [330, 325], s: [100, 325], q: [20, 325] },
   { name: 'linker Vorhof', alt: ['linker vorhof'], p: [572, 325], s: [900, 325], q: [965, 325] },
   { name: 'rechte Kammer', alt: ['rechte kammer', 'rechte herzkammer'], p: [383, 507], s: [100, 507], q: [20, 507] },
