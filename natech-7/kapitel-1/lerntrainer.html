@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.slot.no{flex-direction:row;gap:4px}.slot .xm{font-weight:800;color:var(--bad)}.slot.no input{border-color:var(--bad)}
+.slot.typ{cursor:text}.slot.typ input{cursor:text}
 </style></head><body>
 <title>NT Lerntrainer</title>
 <style>
@@ -274,14 +275,16 @@ function cycleSVG() { const g = cycleGeom(); let arcs = '';
 function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felder werden markiert und müssen verbessert werden
   return { max: D.parts.filter(p => !p.given).length, render(el, done) {
     const parts = D.parts; let sel = null; const val = {}; const okSet = new Set(); const spell = []; let first = null, round = 0;
-    const max = parts.filter(p => !p.given).length, base = 'slot' + (opts.wide ? ' wide' : '');
+    const max = parts.filter(p => !p.given).length, base = 'slot' + (opts.wide ? ' wide' : '') + (mode === 'type' ? ' typ' : '');
     el.innerHTML = `<div class="q">${opts.q || 'Beschrifte die Abbildung.'}</div><div class="hint">${mode === 'bank' ? 'Klicke einen Begriff an und dann das passende Feld (oder ziehe ihn hinein). Klicke ein besetztes Feld, um den Begriff zurückzunehmen.' : 'Schreibe die fehlenden Begriffe in die Felder. Kleine Schreibfehler zählen noch als richtig.'}</div>
       ${D.html}${mode === 'bank' ? '<div class="bank" id="bank"></div>' : ''}<div id="fb"></div><div class="actions"><button class="btn" id="chk">Überprüfen</button></div>`;
     const dia = el.querySelector('#dia'); const btn = el.querySelector('#chk');
     const inputHTML = (i, v, ph) => `<input type="text" autocomplete="off" spellcheck="false" aria-label="Feld ${+i + 1}" value="${esc(v || '')}" placeholder="${esc(ph || '')}">`;
     parts.forEach((p, i) => { const s = document.createElement('div'); s.className = base + (p.given ? ' given' : ''); s.style.left = pc(p.sx, D.w); s.style.top = pc(p.sy, D.h); s.dataset.i = i;
       if (p.given) s.textContent = p.name; else if (mode === 'type') s.innerHTML = inputHTML(i); else s.innerHTML = '&nbsp;';
+      if (mode === 'type') s.addEventListener('mousedown', e => { if (e.target === s) { e.preventDefault(); const inp = s.querySelector('input'); if (inp) inp.focus(); } }); // Klick auf den Rand: ins Feld schreiben
       dia.appendChild(s); });
+    dia.querySelectorAll('img').forEach(im => im.draggable = false);
     const bank = el.querySelector('#bank');
     const chipOf = w => bank.querySelector(`[data-w="${CSS.escape(w)}"]`);
     const fillSlot = (s, word) => { const i = s.dataset.i; if (okSet.has(i)) return; if (val[i]) chipOf(val[i])?.classList.remove('used'); val[i] = word; s.textContent = word; s.className = base + ' filled'; chipOf(word).classList.add('used'); };
