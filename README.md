@@ -13,3 +13,8 @@ natech-9/             NaTech 9 (9. Klasse)
 ```
 
 Die Lernspiele (Quiz Live, Memory) sind im eigenen Repository «Lernspiele».
+
+## Lehrerversion (`/test/`)
+Unter `/test/` liegt eine Kopie der Startseite und der Lerntrainer. Dort sind alle Stufen sofort freigeschaltet, und der Fortschritt wird getrennt gespeichert (`test_…`).
+Die Lerntrainer erkennen das am Pfad `/test/`. Bei Änderungen an einem Lerntrainer die Datei auch nach `test/…` kopieren (gleicher Pfad).
+Später kann `/test/` wie bei den Mathe-Tools mit einem Passwort (Vercel-Middleware) geschützt werden.

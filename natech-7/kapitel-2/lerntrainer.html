@@ -225,7 +225,9 @@ function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; b
     inp.onkeydown = e => { if (e.key === 'Enter' && inp.dataset.ok !== '1') { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400); } }; });
   inps[0].focus(); }
 const pc = (v, max) => (v / max * 100) + '%';
-const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.setItem('ntK2LerntrainerV1', JSON.stringify(s)); } catch (e) {} }, get() { try { return JSON.parse(localStorage.getItem('ntK2LerntrainerV1') || '{}'); } catch (e) { return {}; } },
+const LP = /(^|\/)test\//.test(location.pathname), LSKEY = (LP ? 'test_' : '') + 'ntK2LerntrainerV1'; // Lehrerversion unter /test/: alle Stufen offen
+if (LP) { lockInfo = () => ''; addEventListener('DOMContentLoaded', () => { const sub = document.querySelector('header .sub'); if (sub) sub.insertAdjacentHTML('afterend', '<div style="display:inline-block;margin-top:6px;background:#fff3bf;color:#7a5b00;border:1px solid #ffe066;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px">👩‍🏫 Lehrerversion – alle Stufen freigeschaltet</div>'); }); }
+const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} }, get() { try { return JSON.parse(localStorage.getItem(LSKEY) || '{}'); } catch (e) { return {}; } },
   set(k, v) { try { const s = store.get(); if (!s[k] || v > s[k]) { s[k] = v; localStorage.setItem('ntK2LerntrainerV1', JSON.stringify(s)); } } catch (e) {} } };
 const starsFor = p => p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
 const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : '<span class="off">★</span>').join('') + '</span>';
