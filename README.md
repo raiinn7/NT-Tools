@@ -14,7 +14,7 @@ natech-9/             NaTech 9 (9. Klasse)
 
 Die Lernspiele (Quiz Live, Memory) sind im eigenen Repository «Lernspiele».
 
-## Lehrerversion (`/test/`)
-Unter `/test/` liegt eine Kopie der Startseite und der Lerntrainer. Dort sind alle Stufen sofort freigeschaltet, und der Fortschritt wird getrennt gespeichert (`test_…`).
-Die Lerntrainer erkennen das am Pfad `/test/`. Bei Änderungen an einem Lerntrainer die Datei auch nach `test/…` kopieren (gleicher Pfad).
-Später kann `/test/` wie bei den Mathe-Tools mit einem Passwort (Vercel-Middleware) geschützt werden.
+## Lehrerversion (`/lehrperson/`, mit Passwort)
+Unter `/lehrperson/` liegt eine Kopie der Startseite und der Lerntrainer. Dort sind alle Stufen sofort freigeschaltet, und der Fortschritt wird getrennt gespeichert (`lp_…`).
+Die Lerntrainer erkennen das am Pfad `/lehrperson/`. Bei Änderungen an einem Lerntrainer die Datei auch nach `lehrperson/…` kopieren (gleicher Pfad).
+Geschützt wird `/lehrperson/` von `middleware.js` (Vercel Routing Middleware). Das Passwort steht nicht im Code, sondern in der Vercel-Umgebungsvariable `LEHRER_PASSWORD` (gleicher Name wie bei den Lernspielen).

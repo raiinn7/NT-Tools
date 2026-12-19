@@ -1,0 +1,9 @@
+{
+  "name": "nt-tools",
+  "private": true,
+  "type": "module",
+  "description": "NT-Tools (statische Seiten) plus middleware.js für das Lehrpersonen-Login unter /lehrperson",
+  "dependencies": {
+    "@vercel/functions": "^3.13.0"
+  }
+}
