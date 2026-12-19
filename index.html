@@ -29,9 +29,15 @@
   .tool { font-size:.9rem; color:var(--muted); }
   .off { background:var(--off); opacity:.65; }
   .off .lu { color:var(--muted); }
+/* Lehrpersonen-Knopf: auf allen drei Seiten gleich (oben rechts) */
+.lpbar{display:flex;justify-content:flex-end;padding:12px 16px 0}
+.lpbtn{display:inline-block;padding:9px 15px;background:#fff;color:#33413f;border:1px solid #d0d7d5;border-radius:999px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.lpbtn:hover{border-color:#8a9a97;color:#111}
+.lpbar+main{padding-top:12px}
 </style>
 </head>
 <body>
+<div class="lpbar"><a class="lpbtn" href="/lehrperson/" title="Lehrpersonen-Login (mit Passwort)">🔒 Lehrpersonen</a></div>
 <main>
   <h1>NT-Tools</h1>
   <p class="sub">Lern- und Übungstools für Natur und Technik</p>
