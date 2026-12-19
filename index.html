@@ -19,12 +19,16 @@
   .books button b { display:block; font-size:1.1rem; }
   .books button span { display:block; font-size:.85rem; color:var(--muted); }
   .books button:hover { background:var(--off); }
-  .books button.on { background:var(--accent); color:#fff; }
-  .books button.on span { color:rgba(255,255,255,.85); }
+  .books button.on { background:var(--book,var(--accent)); color:#1d2b2a; }
+  .books button.on span { color:rgba(29,43,42,.75); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
   .card { display:block; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:12px; text-decoration:none; color:inherit; }
-  a.card:hover { border-color:var(--accent); box-shadow:0 2px 10px rgba(31,111,120,.2); }
-  .lu { font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); }
+  a.card { border-top:4px solid var(--book,var(--accent)); }
+  a.card:hover { border-color:var(--book,var(--accent)); box-shadow:0 2px 10px rgba(0,0,0,.12); }
+  .lu { font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--bookd,var(--accent)); }
+  /* Farbe je Klasse: 7. Klasse grün, 8. Klasse blau, 9. Klasse gelb */
+  @media (prefers-color-scheme: light) { body { background:var(--bookl,var(--bg)); transition:background .3s; } }
+  @media (prefers-color-scheme: dark) { .lu { color:var(--book,var(--accent)); } }
   .name { margin:2px 0; font-size:1.05rem; font-weight:600; }
   .tool { font-size:.9rem; color:var(--muted); }
   .off { background:var(--off); opacity:.65; }
@@ -47,18 +51,20 @@
 <script>
 // Neues Tool freischalten: beim passenden Kapitel  n: 'Thema', tool: 'Name', href: 'pfad'  eintragen.
 var BOOKS = {
-  '7': { name: 'NaTech 7', sub: '7. Klasse', ch: [
+  '7': { name: '7. Klasse', sub: '1. Oberstufe', col: ['#9caa55', '#5f6d22', '#f1f4e4'], ch: [
     { k: 1, n: 'Naturwissenschaften erkunden', tool: 'NT Lerntrainer', href: 'natech-7/kapitel-1/lerntrainer.html' },
     { k: 2, n: 'Den Körper analysieren',       tool: 'NT Lerntrainer', href: 'natech-7/kapitel-2/lerntrainer.html' },
     { k: 3 }, { k: 4 }, { k: 5 } ] },
-  '8': { name: 'NaTech 8', sub: '8. Klasse', ch: [{ k: 1 }, { k: 2 }, { k: 3 }, { k: 4 }, { k: 5 }] },
-  '9': { name: 'NaTech 9', sub: '9. Klasse', ch: [{ k: 1 }, { k: 2 }, { k: 3 }, { k: 4 }, { k: 5 }] }
+  '8': { name: '8. Klasse', sub: '2. Oberstufe', col: ['#5d8fa6', '#2f6278', '#e6eff3'], ch: [{ k: 1 }, { k: 2 }, { k: 3 }, { k: 4 }, { k: 5 }] },
+  '9': { name: '9. Klasse', sub: '3. Oberstufe', col: ['#e3bf21', '#8a6d00', '#fbf5d9'], ch: [{ k: 1 }, { k: 2 }, { k: 3 }, { k: 4 }, { k: 5 }] }
 };
 var books = document.getElementById('books'), grid = document.getElementById('grid');
 function pick(b) {
   if (!BOOKS[b]) b = '7';
   try { localStorage.setItem('nt_book', b); } catch (e) { }
   if (location.hash !== '#' + b) history.replaceState(null, '', '#' + b);
+  var st = document.documentElement.style, col = BOOKS[b].col; // Farbe der Klasse
+  st.setProperty('--book', col[0]); st.setProperty('--bookd', col[1]); st.setProperty('--bookl', col[2]);
   [].forEach.call(books.children, function (x) { x.className = x.dataset.b === b ? 'on' : ''; x.setAttribute('aria-selected', x.dataset.b === b); });
   grid.innerHTML = '';
   BOOKS[b].ch.forEach(function (c) {
