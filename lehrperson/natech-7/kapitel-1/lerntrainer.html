@@ -5,8 +5,8 @@
 <title>NT Lerntrainer</title>
 <style>
 :root{
-  --bg:#f3f6f4; --card:#ffffff; --ink:#1d2b2a; --muted:#5d6f6c; --line:#d5dfdc;
-  --brand:#0f6e6a; --brand-2:#e6f3f1; --accent:#f2b134; --good:#2e8b57; --good-bg:#e5f5ea;
+  --bg:#f1f6ea; --card:#ffffff; --ink:#1d2b2a; --muted:#5d6f6c; --line:#d5dfdc;
+  --brand:#3d7a22; --brand-2:#e8f2dc; --accent:#f2b134; --good:#2e8b57; --good-bg:#e5f5ea;
   --bad:#c0392b; --bad-bg:#fbe9e7; --sel:#1f5fbf;
 }
 *{box-sizing:border-box}
@@ -175,7 +175,7 @@ li.chunk{display:block}
 .lstab td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle}.ls-c{text-align:center;font-variant-numeric:tabular-nums}.ls-t{font-weight:600}.ls-t small{font-weight:400;color:var(--muted)}
 .ls-lock{opacity:.6}.ls-no{color:#9aaba8}.lstab .stars{font-size:16px}.lslegend{color:var(--muted);font-size:13px}
 @media print{header,.noprint,#homeBtn{display:none!important}body{background:#fff}main{padding:0;max-width:none}.panel{box-shadow:none;border:none;padding:0}
-  .lstab th{background:#0f6e6a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stars{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:15mm}}
+  .lstab th{background:#3d7a22!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stars{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:15mm}}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:20px}
 @media (max-width:640px){.slot{font-size:11px;min-height:24px;padding:2px 4px}.order{grid-template-columns:1fr}.mark{width:24px;height:24px}}
 </style>
@@ -266,9 +266,9 @@ function cycleGeom() { const cx = 400, cy = 290, rx = 175, ry = 175; return CYCL
   const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); const lx = cx + (rx + 170) * Math.cos(a), ly = cy + (ry + (Math.sin(a) > 0.5 ? 82 : 58)) * Math.sin(a); return { x, y, lx, ly, a }; }); }
 function cycleSVG() { const g = cycleGeom(); let arcs = '';
   for (let i = 0; i < 7; i++) { const a1 = g[i].a + 0.2, a2 = g[i].a + 2 * Math.PI / 7 - 0.2; const r = 175;
-    arcs += `<path d="M${400 + r * Math.cos(a1)} ${290 + r * Math.sin(a1)} A${r} ${r} 0 0 1 ${400 + r * Math.cos(a2)} ${290 + r * Math.sin(a2)}" fill="none" stroke="#0f6e6a" stroke-width="7" marker-end="url(#ah)"/>`; }
-  const nodes = g.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="36" fill="#0f6e6a"/><text x="${p.x}" y="${p.y + 11}" font-size="30" text-anchor="middle">${CYCLE_ICON[i]}</text>`).join('');
-  return `<svg viewBox="0 0 800 580" role="img" aria-label="Experimentierprozess"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f6e6a"/></marker></defs>
+    arcs += `<path d="M${400 + r * Math.cos(a1)} ${290 + r * Math.sin(a1)} A${r} ${r} 0 0 1 ${400 + r * Math.cos(a2)} ${290 + r * Math.sin(a2)}" fill="none" stroke="#3d7a22" stroke-width="7" marker-end="url(#ah)"/>`; }
+  const nodes = g.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="36" fill="#3d7a22"/><text x="${p.x}" y="${p.y + 11}" font-size="30" text-anchor="middle">${CYCLE_ICON[i]}</text>`).join('');
+  return `<svg viewBox="0 0 800 580" role="img" aria-label="Experimentierprozess"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d7a22"/></marker></defs>
     <circle cx="400" cy="290" r="140" fill="#e2e8e6"/>${arcs}<text x="400" y="282" text-anchor="middle" font-size="22" fill="#3d8f9d" font-weight="600">Neue Fragen</text><text x="400" y="310" text-anchor="middle" font-size="22" fill="#3d8f9d" font-weight="600">und Vermutungen</text>${nodes}</svg>`; }
 
 /* ---------- Aufgabentypen ---------- */
@@ -499,7 +499,7 @@ const PROT_EX = [
   ['Alles kann in den Müll entsorgt werden.', 'Entsorgung'], ['Die Watte kommt in den Abfall, das Wasser in den Ausguss.', 'Entsorgung'],
   ['Eine einfache Zeichnung vom Glas mit der Bohne auf der Watte', 'Skizze'] ];
 const PROT_BOX = [[0,0,800,100],[0,100,400,190],[400,100,400,190],[0,290,800,110],[0,400,800,120],[0,520,800,120],[0,640,800,100],[0,740,800,100]];
-function protSVG() { const t = (x, y, s, o = '') => `<text x="${x}" y="${y}" font-size="21" fill="#333" ${o}>${s}</text>`; const it = 'font-style="italic" fill="#0f6e6a"';
+function protSVG() { const t = (x, y, s, o = '') => `<text x="${x}" y="${y}" font-size="21" fill="#333" ${o}>${s}</text>`; const it = 'font-style="italic" fill="#3d7a22"';
   const B = PROT_BOX.map(([x, y, w, h]) => `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" fill="#fff" stroke="#9aa9a6" stroke-width="2"/>`).join('');
   return `<svg viewBox="0 0 800 840" role="img" aria-label="Experimentierprotokoll">${B}
   ${t(20, 78, 'Nach wie vielen Tagen beginnt der Samen zu keimen?')}${t(20, 168, 'Glas, Feuerbohnensamen,')}${t(20, 196, 'Watte, Wasser')}
