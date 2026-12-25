@@ -56,6 +56,19 @@ Im Schlussbericht alle fachlich unsicheren Fragen einzeln auflisten, damit die L
 4. Gemeldete Fehler selbst nachstellen, beheben und vom Prüf-Agenten nochmals kontrollieren lassen. Höchstens drei Runden, danach offene Punkte melden.
 5. Kurzer Bericht: was getestet wurde, was behoben wurde, was offen ist und was nicht geprüft werden konnte.
 
+### Übersichtlichkeit und Bedienung
+
+Ziel: clean, übersichtlich und ohne Erklärung bedienbar, für SuS und Lehrperson. Der Prüf-Agent beurteilt jede betroffene Ansicht auf Screenshots und meldet auch:
+
+- **Unnötige Texte:** Erklärungen, die niemand braucht, Wiederholungen, technische Hinweise. Jeder Text muss beim Bedienen helfen, sonst weg oder kürzer.
+- **Unnötige Felder und Knöpfe:** alles, was selten gebraucht wird, doppelt vorkommt oder sich mit einer guten Voreinstellung erledigt.
+- **Schlechte Darstellung:** überladene Ansichten, unklare Reihenfolge, zu kleine Schrift (vor allem am Beamer), ungleiche Abstände, uneinheitliche Knöpfe, unnötiges Scrollen, Wichtiges unter dem Bildrand.
+- **Umständliche Wege:** Wie viele Klicks braucht es bis zum Spielstart? Ist sofort klar, was als Nächstes zu tun ist?
+
+Jeder Vorschlag nennt Ansicht, Problem und konkrete Lösung (bei Texten: alter Text und neuer Text oder «streichen»), sortiert nach Nutzen. Höchstens zehn pro Durchgang, keine reinen Geschmacksfragen. Hinweise zu Datenschutz, Sicherheit, Datenverlust und Fehlern nie als unnötig einstufen.
+
+In der eigenen neuen Arbeit setzt Claude solche Verbesserungen direkt um. Vorschläge zu bestehenden Ansichten kommen in den Schlussbericht, und die Lehrperson entscheidet.
+
 ### Umfang
 
 - Nur Farbe oder Beschriftung der Oberfläche geändert: kein Prüf-Agent, kurz selbst anschauen.
