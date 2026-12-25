@@ -45,7 +45,7 @@ p.lead{color:var(--muted);margin:0 0 18px}
 .diagram img{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}
 .diagram svg{display:block;height:58vh;max-width:100%;width:auto}
 .slot{position:absolute;transform:translate(-50%,-50%);min-width:16%;max-width:26%;white-space:normal;min-height:26px;padding:2px 8px;border:2px dashed #8aa6a1;border-radius:8px;background:rgba(255,255,255,.92);font-size:13.5px;font-weight:600;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.slot:not(.wide){white-space:normal;max-width:none;width:max-content}
+.slot:not(.wide){white-space:normal;max-width:none;width:max-content}.slot.typ:not(.ok):not(.warn){width:22%}
 .slot.wide{min-width:21%;max-width:27%}
 .slot.filled{border-style:solid;border-color:var(--sel);color:var(--sel)}
 .slot.given{border:2px solid var(--line);color:var(--ink);background:#fff;cursor:default}
@@ -1057,7 +1057,7 @@ function taskExplain(x) { const need = x.need || x.p.length;
     const ta = el.querySelector('#ta'), b = el.querySelector('#chk'); setTimeout(() => ta.focus(), 50);
     ta.oninput = () => { b.disabled = ta.value.trim().split(/\s+/).length < 4; };
     b.onclick = () => { ta.disabled = true; const t = nx(ta.value);
-      const hit = x.p.map(pt => pt.k.every(r => new RegExp(r).test(t)));
+      const hit = x.p.map(pt => pt.k.every(r => new RegExp(nx(r)).test(t)));
       el.querySelector('#fb').innerHTML = `<div class="model"><b>Musterlösung:</b> ${esc(x.a)}</div>
         <div class="kp"><b>Das gehört in eine gute Erklärung${need < x.p.length ? ` (mindestens ${need} Punkte)` : ''}:</b>
         ${x.p.map((pt, i) => `<label><input type="checkbox" data-i="${i}" ${hit[i] ? 'checked disabled' : ''}><span>${esc(pt.t)}${hit[i] ? ' <span class="found">🔎 in deinem Text gefunden</span>' : ''}</span></label>`).join('')}
