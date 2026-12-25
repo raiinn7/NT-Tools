@@ -45,7 +45,7 @@ p.lead{color:var(--muted);margin:0 0 18px}
 .diagram img{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}
 .diagram svg{display:block;height:58vh;max-width:100%;width:auto}
 .slot{position:absolute;transform:translate(-50%,-50%);min-width:16%;max-width:26%;white-space:normal;min-height:26px;padding:2px 8px;border:2px dashed #8aa6a1;border-radius:8px;background:rgba(255,255,255,.92);font-size:13.5px;font-weight:600;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.slot:not(.wide){white-space:nowrap;max-width:none}
+.slot:not(.wide){white-space:normal;max-width:none;width:max-content}
 .slot.wide{min-width:21%;max-width:27%}
 .slot.filled{border-style:solid;border-color:var(--sel);color:var(--sel)}
 .slot.given{border:2px solid var(--line);color:var(--ink);background:#fff;cursor:default}
@@ -175,7 +175,7 @@ li.chunk{display:block}
 @media print{header,.noprint,#homeBtn{display:none!important}body{background:#fff}main{padding:0;max-width:none}.panel{box-shadow:none;border:none;padding:0}
   .lstab th{background:#3d7a22!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stars{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:15mm}}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:20px}
-@media (max-width:640px){.slot{font-size:11px;min-height:24px;padding:2px 4px}.order{grid-template-columns:1fr}.mark{width:24px;height:24px}}
+@media (max-width:640px){.slot{font-size:11px;min-height:22px;padding:1px 3px;line-height:1.05}.order{grid-template-columns:1fr}.mark{width:24px;height:24px}}
 </style>
 <style>
 .lfig{margin:0;flex:none;width:min(340px,100%)}.lfig img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;display:block}
@@ -236,6 +236,8 @@ const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : 
 function diagramHTML(D) { return `<div class="diagram" id="dia"><img src="${IMG[D.img]}" alt=""></div>`; }
 /* ---------- Aufgabentypen ---------- */
 // Jede Aufgabe: { render(el, done) } ; done(punkte, max)
+// Lange Namen im Beschriftungsfeld an einer sinnvollen Stelle trennen (weicher Trennstrich, nur sichtbar wenn nötig)
+const silben = s => String(s).replace(/([a-zäöüß]{3,})(nerven|system|organ|knöchelchen|sinnes|zellen|strahlen|mark|säule|fasern?|bündel|schnecke|muschel|muskel|bälkchen|gewebe|flüssigkeit|bläschen|flügel|gefässe|plättchen|kolben|brenner|lösung|leitung|regler|papier|trichter)(?=$|[a-zäöüß ])/g, '$1\u00AD$2').replace(/(sinnes)(zellen)/gi, '$1\u00AD$2');
 function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felder werden markiert und müssen verbessert werden
   return { max: D.parts.filter(p => !p.given).length, render(el, done) {
     const parts = D.parts; let sel = null; const val = {}; const okSet = new Set(); const spell = []; let first = null, round = 0;
@@ -245,8 +247,8 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
     const dia = el.querySelector('#dia'); const btn = el.querySelector('#chk');
     const inputHTML = (i, v, ph) => `<input type="text" autocomplete="off" spellcheck="false" aria-label="Feld ${+i + 1}" value="${esc(v || '')}" placeholder="${esc(ph || '')}">`;
     parts.forEach((p, i) => { const s = document.createElement('div'); s.className = base + (p.given ? ' given' : ''); s.style.left = pc(p.sx, D.w); s.style.top = pc(p.sy, D.h); s.dataset.i = i;
-      if (p.given) s.textContent = p.name; else if (mode === 'type') s.innerHTML = inputHTML(i); else s.innerHTML = '&nbsp;';
-      if (D.sw) { s.style.minWidth = s.style.maxWidth = D.sw + '%'; } // schmalere Felder bei engen Bildern
+      if (p.given) s.textContent = silben(p.name); else if (mode === 'type') s.innerHTML = inputHTML(i); else s.innerHTML = '&nbsp;';
+      if (D.sw) { s.style.minWidth = D.sw + '%'; s.style.maxWidth = `max(${D.sw}%, 94px)`; } // schmalere Felder bei engen Bildern
       if (mode === 'type') s.addEventListener('mousedown', e => { if (e.target === s) { e.preventDefault(); const inp = s.querySelector('input'); if (inp) inp.focus(); } }); // Klick auf den Rand: ins Feld schreiben
       dia.appendChild(s); });
     dia.querySelectorAll('img').forEach(im => im.draggable = false);
@@ -257,7 +259,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
     dia.addEventListener('input', fit);
     const bank = el.querySelector('#bank');
     const chipOf = w => bank.querySelector(`[data-w="${CSS.escape(w)}"]`);
-    const fillSlot = (s, word) => { const i = s.dataset.i; if (okSet.has(i)) return; if (val[i]) chipOf(val[i])?.classList.remove('used'); val[i] = word; s.textContent = word; s.className = base + ' filled'; chipOf(word).classList.add('used'); };
+    const fillSlot = (s, word) => { const i = s.dataset.i; if (okSet.has(i)) return; if (val[i]) chipOf(val[i])?.classList.remove('used'); val[i] = word; s.textContent = silben(word); s.className = base + ' filled'; chipOf(word).classList.add('used'); fit(); };
     if (bank) { const words = shuffle([...new Set(parts.filter(p => !p.given).map(p => p.name)), ...(opts.extra || [])]);
       words.forEach(w => { const c = document.createElement('div'); c.className = 'chip'; c.textContent = w; c.dataset.w = w; c.draggable = true;
         c.onclick = () => { bank.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); sel = (sel === w) ? null : w; if (sel) c.classList.add('sel'); };
@@ -272,12 +274,12 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
       dia.querySelectorAll('.slot:not(.given)').forEach(s => { const i = s.dataset.i, p = parts[i]; if (okSet.has(i)) { pts++; return; }
         const ans = mode === 'type' ? s.querySelector('input').value : (val[i] || '');
         const r = mode === 'bank' ? (ans === p.name ? 'exact' : false) : check(ans, p.name, p.alt);
-        if (r) { okSet.add(i); pts++; if (r === 'close') spell.push(spellItem(ans, p.name, p.spellOk)); s.className = base + (r === 'close' ? ' warn' : ' ok'); s.innerHTML = '✓ ' + esc(p.name); s.title = ''; return; }
+        if (r) { okSet.add(i); pts++; if (r === 'close') spell.push(spellItem(ans, p.name, p.spellOk)); s.className = base + (r === 'close' ? ' warn' : ' ok'); s.innerHTML = '✓ ' + esc(silben(p.name)); s.title = ''; return; }
         wrong++; s.className = base + ' no';
         if (mode === 'type') { const ph = round >= 4 ? p.name : round >= 2 ? p.name.slice(0, round - 1) + '…' : '';
           s.innerHTML = '<span class="xm">✗</span>' + inputHTML(i, round >= 2 ? '' : ans, ph); s.querySelector('input').oninput = () => s.classList.remove('no'); }
         else { if (val[i]) { chipOf(val[i]).classList.remove('used'); delete val[i]; } s.innerHTML = '✗'; } });
-      if (first === null) first = pts;
+      if (first === null) first = pts; fit();
       if (wrong) {
         el.querySelector('#fb').innerHTML = `<div class="fb no">${pts} von ${max} richtig.<span class="why">Verbessere die Felder mit dem roten ✗ und prüfe nochmals.${mode === 'type' && round >= 2 ? ' Im Feld siehst du jetzt einen Tipp.' : ''}</span></div>`;
         btn.textContent = 'Nochmals prüfen'; const f = dia.querySelector('.slot.no input'); if (f) f.focus();
