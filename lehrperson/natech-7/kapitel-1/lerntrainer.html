@@ -168,7 +168,7 @@ li.chunk{display:block}
 .erfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 10px}
 .erfcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:15px;display:flex;flex-direction:column;gap:4px}
 .erfh{display:flex;align-items:center;gap:8px;font-size:16px}
-@media (max-width:640px){.mrow{grid-template-columns:1fr}}
+@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}}
 .anbtns{display:flex;gap:8px;flex-wrap:wrap}
 .lsform{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lsform input{font:inherit;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;min-width:220px}
 .lsmeta{margin:4px 0}.lswrap{overflow-x:auto}.lstab{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
@@ -238,9 +238,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>'
 const norm = s => String(s).toLowerCase().trim().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
 function lev(a, b) { const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+// Ähnlich geschriebene Fachwörter mit anderer Bedeutung: Sie gelten nie als Schreibfehler eines anderen Worts
+const EIGENE = ['Keimung', 'Keimling', 'Penicillin', 'Penicillium'].map(norm);
 // 'exact' | 'close' | false
 function check(input, name, alts) { const x = norm(input); if (!x) return false; const all = [name, ...(alts || [])].map(norm);
-  if (all.includes(x)) return 'exact'; const tol = x.length < 7 ? 1 : 2; if (all.some(a => lev(a, x) <= tol)) return 'close'; return false; }
+  if (all.includes(x)) return 'exact'; if (/^\d+$/.test(all[0])) return false; // Zahlen müssen genau stimmen
+  const tol = x.length < 7 ? 1 : 2, nah = Math.min(...all.map(a => lev(a, x))); if (nah > tol) return false;
+  return EIGENE.some(w => !all.includes(w) && lev(w, x) < nah) ? false : 'close'; }
 function spellHTML(list) { return `<div class="fb warn">✓ Richtig – aber nicht ganz richtig geschrieben!<span class="why">${list.map((x, i) => 'Du hast geschrieben: «' + esc(x.yours) + '» → richtig ist: <b>' + esc(x.right) + '</b>').join('<br>')}<br>Schreibe ${list.length > 1 ? 'die Wörter' : 'das Wort'} jetzt richtig ab, damit du weitergehen kannst:</span>
   <div class="fixlist">${list.map((x, i) => `<div class="fixrow"><input class="fixinp" data-i="${i}" autocomplete="off" spellcheck="false" placeholder=""><span class="fixok" data-i="${i}"></span></div>`).join('')}</div></div>`; }
 // Weiter erst, wenn alle falsch geschriebenen Wörter korrekt abgeschrieben wurden
@@ -632,7 +636,7 @@ function taskMatch(items, q, mode) { // mode 'heute': Erfindung + früher → he
   return { max: items.length, render(el, done) { let sel = null; const val = {};
     const key = it => mode === 'erf' ? it.n : it.he;
     el.innerHTML = `<div class="q">${q}</div><div class="hint">Klicke einen Kärtchen-Text an und dann die passende Zeile (oder ziehe ihn hinein). Klicke eine besetzte Zeile, um den Text zurückzunehmen.</div>
-      <div class="mtable">${items.map((it, i) => `<div class="mrow"><div class="mleft">${mode === 'erf' ? `<b>Früher:</b> ${esc(it.fr)}<br><b>Heute:</b> ${esc(it.he)}` : `<span class="memo">${it.emo}</span><div><b>${esc(it.n)}</b><br><span class="mfr">Früher: ${esc(it.fr)}</span></div>`}</div><div class="mslot" data-i="${i}">${mode === 'erf' ? 'Erfindung?' : 'Heute …?'}</div></div>`).join('')}</div>
+      <div class="mtable">${items.map((it, i) => `<div class="mrow"><div class="mleft">${mode === 'erf' ? `<div><b>Früher:</b> ${esc(it.fr)}<br><b>Heute:</b> ${esc(it.he)}</div>` : `<span class="memo">${it.emo}</span><div><b>${esc(it.n)}</b><br><span class="mfr">Früher: ${esc(it.fr)}</span></div>`}</div><div class="mslot" data-i="${i}">${mode === 'erf' ? 'Erfindung?' : 'Heute …?'}</div></div>`).join('')}</div>
       <div class="bank" id="bank"></div><div id="fb"></div><div class="actions"><button class="btn" id="chk" disabled>Überprüfen</button></div>`;
     const bank = el.querySelector('#bank'); const ph = mode === 'erf' ? 'Erfindung?' : 'Heute …?';
     const upd = () => el.querySelector('#chk').disabled = Object.keys(val).length !== items.length;

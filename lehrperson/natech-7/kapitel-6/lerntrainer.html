@@ -210,9 +210,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>'
 const norm = s => String(s).toLowerCase().trim().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
 function lev(a, b) { const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+// Ähnlich geschriebene Fachwörter mit anderer Bedeutung: Sie gelten nie als Schreibfehler eines anderen Worts
+const EIGENE = ['Nährstoff', 'Nährstoffe', 'Naturstoff', 'Naturstoffe', 'ätzend', 'reizend', 'sieden', 'sieben', 'sublimieren', 'resublimieren', 'zittern', 'filtern', 'Zinn', 'Zink'].map(norm);
 // 'exact' | 'close' | false
 function check(input, name, alts) { const x = norm(input); if (!x) return false; const all = [name, ...(alts || [])].map(norm);
-  if (all.includes(x)) return 'exact'; const tol = x.length < 7 ? 1 : 2; if (all.some(a => lev(a, x) <= tol)) return 'close'; return false; }
+  if (all.includes(x)) return 'exact'; if (/^\d+$/.test(all[0])) return false; // Zahlen müssen genau stimmen
+  const tol = x.length < 7 ? 1 : 2, nah = Math.min(...all.map(a => lev(a, x))); if (nah > tol) return false;
+  return EIGENE.some(w => !all.includes(w) && lev(w, x) < nah) ? false : 'close'; }
 function spellHTML(list) { return `<div class="fb warn">✓ Richtig – aber nicht ganz richtig geschrieben!<span class="why">${list.map((x, i) => 'Du hast geschrieben: «' + esc(x.yours) + '» → richtig ist: <b>' + esc(x.right) + '</b>').join('<br>')}<br>Schreibe ${list.length > 1 ? 'die Wörter' : 'das Wort'} jetzt richtig ab, damit du weitergehen kannst:</span>
   <div class="fixlist">${list.map((x, i) => `<div class="fixrow"><input class="fixinp" data-i="${i}" autocomplete="off" spellcheck="false" placeholder=""><span class="fixok" data-i="${i}"></span></div>`).join('')}</div></div>`; }
 // Weiter erst, wenn alle falsch geschriebenen Wörter korrekt abgeschrieben wurden
