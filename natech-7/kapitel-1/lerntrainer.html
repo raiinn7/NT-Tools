@@ -208,26 +208,26 @@ const IMG = {"petri":"data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3
 /* ---------- Daten ---------- */
 // p = äusseres Ende der Beschriftungslinie (Markierpunkt), s = Mitte des Beschriftungsfelds
 const MIKRO = { img: 'mikro', w: 1060, h: 840, parts: [
-  { id:'okular', name:'Okular', alt:['okular'], p:[470,60], s:[355,60] },
-  { id:'revolver', name:'Objektivrevolver', alt:['objektivrevolver','revolver'], p:[262,296], s:[135,296] },
-  { id:'objektive', name:'Objektive', alt:['objektive','objektiv'], p:[262,430], s:[135,430] },
-  { id:'tisch', name:'Objekttisch', alt:['objekttisch'], p:[262,532], s:[135,532] },
-  { id:'blende', name:'Blende', alt:['blende'], p:[262,632], s:[135,632] },
-  { id:'lampe', name:'Lampe', alt:['lampe','licht','beleuchtung'], p:[262,740], s:[135,740] },
-  { id:'grob', name:'Grobtrieb', alt:['grobtrieb'], p:[822,596], s:[935,596] },
-  { id:'fein', name:'Feintrieb', alt:['feintrieb'], p:[822,676], s:[935,676] }
+  { id:'okular', name:'Okular', alt:['okular'], p:[470,60], s:[383,60] },
+  { id:'revolver', name:'Objektivrevolver', alt:['objektivrevolver','revolver'], p:[262,296], s:[152,296] },
+  { id:'objektive', name:'Objektive', alt:['objektive','objektiv'], p:[262,430], s:[172,430] },
+  { id:'tisch', name:'Objekttisch', alt:['objekttisch'], p:[262,532], s:[172,532] },
+  { id:'blende', name:'Blende', alt:['blende'], p:[262,632], s:[172,632] },
+  { id:'lampe', name:'Lampe', alt:['lampe','licht','beleuchtung'], p:[262,740], s:[172,740] },
+  { id:'grob', name:'Grobtrieb', alt:['grobtrieb'], p:[822,596], s:[910,596] },
+  { id:'fein', name:'Feintrieb', alt:['feintrieb'], p:[822,676], s:[910,676] }
 ]};
 const SAMEN = { img: 'samen', w: 820, h: 370, parts: [
-  { id:'haut', name:'Samenhaut', alt:['samenhaut','samenschale'], p:[560,72], s:[680,72] },
-  { id:'keimblatt', name:'Keimblatt', alt:['keimblatt','keimblaetter','keimblätter'], p:[560,176], s:[680,176] },
-  { id:'pflanze', name:'kleine Pflanze', alt:['kleine pflanze','pflanze','keimling'], p:[560,280], s:[680,280] }
+  { id:'haut', name:'Samenhaut', alt:['samenhaut','samenschale'], p:[560,72], s:[636,72] },
+  { id:'keimblatt', name:'Keimblatt', alt:['keimblatt','keimblaetter','keimblätter'], p:[560,176], s:[636,176] },
+  { id:'pflanze', name:'kleine Pflanze', alt:['kleine pflanze','pflanze','keimling'], p:[560,280], s:[636,280] }
 ]};
 const KEIM = { img: 'keim', w: 1400, h: 660, parts: [
-  { id:'k_haut', name:'Samenhaut', alt:['samenhaut','samenschale'], p:[180,150], s:[335,150] },
-  { id:'wurzel', name:'Wurzel', alt:['wurzel'], p:[420,590], s:[265,590] },
-  { id:'seiten', name:'Seitenwürzelchen', nicht:['Wurzel'], alt:['seitenwürzelchen','seitenwurzeln','seitenwurzelchen','seitenwurzel'], p:[740,590], s:[602,590] },
-  { id:'stengel', name:'Stängel', alt:['stängel','stengel','spross'], p:[1090,200], s:[935,200] },
-  { id:'blaetter', name:'Blätter', alt:['blätter','blaetter','blatt'], p:[1090,82], s:[935,82] }
+  { id:'k_haut', name:'Samenhaut', alt:['samenhaut','samenschale'], p:[180,150], s:[298,150] },
+  { id:'wurzel', name:'Wurzel', alt:['wurzel'], p:[420,590], s:[302,590] },
+  { id:'seiten', name:'Seitenwürzelchen', nicht:['Wurzel'], alt:['seitenwürzelchen','seitenwurzeln','seitenwurzelchen','seitenwurzel'], p:[740,590], s:[618,590] },
+  { id:'stengel', name:'Stängel', alt:['stängel','stengel','spross'], p:[1090,200], s:[972,200] },
+  { id:'blaetter', name:'Blätter', alt:['blätter','blaetter','blatt'], p:[1090,82], s:[972,82] }
 ]};
 const CYCLE = ['Fragen stellen','Vermutungen sammeln','Experimente planen','Experimente durchführen','Experimente auswerten','Ergebnisse diskutieren','Über Ergebnisse nachdenken'];
 const CYCLE_ICON = ['❓','💬','📋','🧪','📊','🗣️','💭'];
@@ -418,7 +418,7 @@ const wahrFalsch = D => teileVon(D).flatMap(p => { const f = rnd(teileVon(D).fil
 const nennen = (D, mode) => mitTag(teileVon(D), p => p.id || p.name, p => taskName(D, p, mode));
 const finden = D => mitTag(teileVon(D), p => p.id || p.name, p => taskLocate(D, p));
 // Positionen der Beschriftungen (Bild 1109 × 660)
-const CYCLE_POS = [[563,45],[965,258],[970,416],[860,560],[268,560],[172,416],[165,258]];
+const CYCLE_POS = [[563,45],[965,258],[970,416],[860,560],[268,560],[158,416],[165,258]];
 // Singular gilt als gleich richtig wie Plural
 const CYCLE_OK = { 'Fragen stellen':['Frage stellen'], 'Vermutungen sammeln':['Vermutung sammeln'], 'Experimente planen':['Experiment planen'],
   'Experimente durchführen':['Experiment durchführen'], 'Experimente auswerten':['Experiment auswerten'], 'Ergebnisse diskutieren':['Ergebnis diskutieren'],
