@@ -64,7 +64,7 @@ p.lead{color:var(--muted);margin:0 0 18px}
 .mark.target{background:var(--accent);box-shadow:0 0 0 3px #b77a00;cursor:default;animation:pulse 1.2s infinite}
 .mark.ok{background:var(--good);box-shadow:0 0 0 3px var(--good)}
 .mark.no{background:var(--bad);box-shadow:0 0 0 3px var(--bad)}
-.mark.passive{cursor:default}
+.mark.passive{cursor:default}.mark.passive:not(.ok):not(.no){background:#aeb9b6;box-shadow:0 0 0 2px #aeb9b6}
 @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.25)}}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
 .opt{background:#fff;border:2px solid var(--line);color:var(--ink);text-align:left;font-weight:500;padding:12px 14px}
@@ -142,7 +142,7 @@ ol.plist{margin:6px 0 10px;padding-left:24px}ol.plist li{margin-bottom:6px}ol.pl
 .chunk.reading{background:#fff3b0}
 .w{border-radius:4px;transition:background .08s}
 .w.cur{background:#ffd43b;box-shadow:0 0 0 2px #ffd43b}
-li.chunk{display:block}
+li.chunk{display:block}ol.plist li.chunk{display:list-item}
 .readall{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.say.big{font-size:17px;padding:9px 18px}
 .quizbox{background:#fff4d6;border:2px solid #f2b134;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:17px}
 .lv.locked{background:#eef1f0;color:#8a9795;cursor:not-allowed}.lv.locked .n{background:none;font-size:18px}.lv.locked:hover{background:#eef1f0}
@@ -243,8 +243,9 @@ function andereWoerter(alt, name) { const g = {}, k0 = norm(name || ''), teile =
   (alt || []).forEach(w => { const k = norm(w); if (/\s|^(konvex|konkav)$/.test(w) || lev(k, k0) < 4 || (k.length > 5 && k.slice(0, 6) === k0.slice(0, 6))) return; if (!g[k] || /[äöü]/.test(w)) g[k] = w; }); // blosse Varianten des Lernworts nicht
   const kurz = { pc: 'PC', tv: 'TV', wc: 'WC', ki: 'KI', ai: 'AI', gps: 'GPS', led: 'LED', lkw: 'LKW', co2: 'CO2', zns: 'ZNS', pns: 'PNS', '3d': '3D', ph: 'pH', chatgpt: 'ChatGPT' }, oben = s => kurz[s] || s[0].toUpperCase() + s.slice(1);
   return Object.values(g).map(w => gross || teile.includes(oben(w)) || /^(keimling|reflex)$/.test(w) ? w.split('-').map(oben).join('-') : w); }
-function spellItem(yours, name, more) { const ok = [name, ...(more || [])]; const x = norm(yours);
-  const right = ok.slice().sort((a, b) => lev(norm(a), x) - lev(norm(b), x))[0]; return { yours: yours.trim(), right, ok }; }
+function spellItem(yours, name, more) { const x = norm(yours), kurz = x.replace(/^(ein|eine|einen|einem|einer|der|die|das|den|dem) (?=.)/, ''), nah = w => Math.min(lev(norm(w), x), lev(norm(w), kurz));
+  const ok = [name, ...(more || [])]; // ein anderes richtiges Wort nur zeigen, wenn es dem getippten sehr nahe ist, sonst das Lernwort
+  const right = ok.filter((w, i) => !i || nah(w) <= (kurz.length < 7 ? 1 : 2)).sort((a, b) => nah(a) - nah(b))[0]; return { yours: yours.trim(), right, ok }; }
 function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; btn.focus(); return; } btn.style.display = 'none';
   const inps = [...el.querySelectorAll('.fixinp')]; const okAll = () => inps.every(x => x.dataset.ok === '1');
   inps.forEach(inp => { const it = list[inp.dataset.i]; const oks = (it.ok || [it.right]).map(w => w.toLowerCase()); const mark = el.querySelector(`.fixok[data-i="${inp.dataset.i}"]`);
@@ -307,7 +308,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
         if (r) { okSet.add(i); pts++; if (r === 'close') spell.push(spellItem(ans, p.name, p.spellOk || andereWoerter(p.alt, p.name))); s.className = base + (r === 'close' ? ' warn' : ' ok'); s.innerHTML = '✓\u00A0' + esc(silben(p.name)); s.title = ''; return; }
         wrong++; s.className = base + ' no';
         if (mode === 'type') { const ph = round >= 4 ? p.name : round >= 2 ? p.name.slice(0, round - 1) + '…' : '';
-          s.innerHTML = '<span class="xm">✗</span>' + inputHTML(i, round >= 2 ? '' : ans, ph); s.querySelector('input').oninput = () => s.classList.remove('no'); }
+          s.innerHTML = '<span class="xm">✗</span>' + inputHTML(i, round >= 2 ? '' : ans, ph); s.querySelector('input').oninput = () => { s.classList.remove('no'); const x = s.querySelector('.xm'); if (x) x.remove(); }; }
         else { if (val[i]) { chipOf(val[i]).classList.remove('used'); delete val[i]; } s.innerHTML = '✗'; } });
       if (first === null) first = pts; fit();
       if (wrong) {
@@ -1032,9 +1033,10 @@ function zieheAufgaben(cid, li) { const lvl = CATS.find(c => c.id === cid).level
     const folge = [...shuffle(ids.filter(i => !seen.has(g + ':' + i))), ...shuffle(ids.filter(i => seen.has(g + ':' + i)))];
     for (const i of folge) { if (n <= 0) break; const [tag, fn] = gr[g][1][i]; if (streng && tags.has(tag)) continue; tags.add(tag); used.add(g + ':' + i); out[g].push([g + ':' + i, fn]); n--; } return n; };
   gr.forEach(([n], g) => { let rest = nimm(g, n, true); if (rest > 0) nimm(g, rest, false); });
-  gr.forEach(([, items], g) => { const alle = items.map((_, i) => g + ':' + i); if (alle.every(id => seen.has(id) || used.has(id))) alle.forEach(id => seen.delete(id)); });
-  store.put(key, [...seen]);
-  return out.flat().map(([id, fn]) => Object.assign(fn(), { zeigen: () => store.put(key, [...new Set([...(store.get()[key] || []), id])]) })); } // als gesehen gilt eine Aufgabe erst, wenn sie erscheint
+  // Als gesehen gilt eine Aufgabe erst, wenn sie erscheint. Sind alle einer Gruppe gesehen, beginnt sie neu; nur die Aufgaben dieser Runde bleiben vorgemerkt.
+  const gezeigt = new Set(); const zeigen = id => { gezeigt.add(id); const s = new Set([...(store.get()[key] || []), id]); const g = id.split(':')[0], alle = gr[g][1].map((_, i) => g + ':' + i);
+    if (alle.every(x => s.has(x))) alle.forEach(x => { if (!gezeigt.has(x)) s.delete(x); }); store.put(key, [...s]); };
+  return out.flat().map(([id, fn]) => Object.assign(fn(), { zeigen: () => zeigen(id) })); }
 
 /* ---------- Kategorien ---------- */
 const bank = (D, q) => taskBoard(boardOf(D), 'bank', { q });
@@ -1183,7 +1185,7 @@ const EXPL = {
     { q: 'Warum enthält die Ausatmungsluft <b>weniger Sauerstoff</b> und <b>mehr Kohlenstoffdioxid</b>?', a: 'Der Sauerstoff wird in den Zellen gebraucht, um aus Nährstoffen Energie zu gewinnen. Dabei entsteht Kohlenstoffdioxid als Abfall, das wir ausatmen.', p: [P('Der Sauerstoff wird in den Zellen verbraucht.', 'verbrauch|gebraucht|braucht|zelle'), P('Kohlenstoffdioxid entsteht als Abfall.', 'abfall|entsteh|bildet|produz')] },
     { q: 'Was ist der Unterschied zwischen <b>Nährstoffen</b> und <b>Sauerstoff</b>?', a: 'Nährstoffe nehmen wir mit der Nahrung auf. Sie sind Bausteine und Energiequelle. Sauerstoff ist ein Gas aus der Luft, das wir einatmen. Der Körper braucht ihn, um aus den Nährstoffen Energie zu gewinnen.', p: [P('Nährstoffe kommen aus der Nahrung.', 'nahrung|essen'), P('Sauerstoff ist ein Gas aus der Luft (einatmen).', 'luft|gas|atm')] },
     { q: 'Beschreibe den <b>Weg eines Stücks Brot</b> durch den Körper.', a: 'Das Brot gelangt über Mund, Speiseröhre und Magen in den Dünndarm. Dort werden die Nährstoffe ins Blut aufgenommen. Das Blut transportiert sie zu allen Zellen. In den Zellen entsteht mit Sauerstoff Energie. Kohlenstoffdioxid wird ausgeatmet, andere Abfallstoffe werden ausgeschieden.', p: [P('Im Darm gelangen die Nährstoffe ins Blut.', 'darm'), P('Das Blut transportiert sie zu den Zellen.', 'blut'), P('In den Zellen entsteht Energie.', 'zelle|energie'), P('Abfallstoffe werden ausgeatmet oder ausgeschieden.', 'ausgeschieden|ausgeatmet|ausscheid|ausatm|abgabe')] },
-    { q: 'Wie kann man <b>Kohlenstoffdioxid</b> nachweisen?', a: 'Mit Kalkwasser: Leitet man ein Gas mit Kohlenstoffdioxid hinein, zum Beispiel die Ausatmungsluft, wird das Kalkwasser trüb.', p: [P('mit Kalkwasser', 'kalkwasser'), P('Es wird trüb.', 'trueb|milchig|weiss')] } ],
+    { q: 'Wie kann man <b>Kohlenstoffdioxid</b> nachweisen?', a: 'Mit Kalkwasser: Leitet man ein Gas mit Kohlenstoffdioxid hinein, zum Beispiel die Ausatmungsluft, wird das Kalkwasser trüb.', p: [P('mit Kalkwasser', 'kalkwasser'), P('Es wird trüb.', 'trueb|milchig|(wird|ist|faerbt sich)[^.]{0,15}weiss')] } ],
   atmung: [
     { q: 'Erkläre die <b>Bauchatmung</b>.', a: 'Beim Einatmen zieht sich das Zwerchfell zusammen und drückt den Bauchraum nach unten. Der Brustraum wird grösser, die Lunge dehnt sich aus und Luft strömt hinein. Beim Ausatmen entspannt sich das Zwerchfell und die Luft wird hinausgedrückt.', p: [P('Das Zwerchfell zieht sich zusammen.', '(zwerchfell)((?!entspann)[^.]){0,60}(zusammen|anspann|spannt|nach unten)'), P('Der Brustraum wird grösser, die Lunge dehnt sich aus.', 'groesser|vergroesser|ausgedehnt|dehnt|platz'), P('Luft strömt in die Lunge.', 'luft[^.]{0,40}(stroem|gelangt|fliesst|hinein|lunge)|lunge[^.]{0,40}luft')] },
     { q: 'Erkläre die <b>Brustatmung</b>.', a: 'Beim Einatmen zieht sich die Zwischenrippen-Muskulatur zusammen und der Brustkorb hebt sich. Der Brustraum wird grösser, die Lunge dehnt sich aus und füllt sich mit Luft. Beim Ausatmen sinkt der Brustkorb wieder.', p: [P('Die Zwischenrippen-Muskulatur zieht sich zusammen.', '(zwischenrippen|rippen)((?!entspann)[^.]){0,60}(zusammen|anspann|spannt)'), P('Der Brustkorb hebt sich, der Brustraum wird grösser.', 'hebt|groesser|vergroesser'), P('Luft strömt in die Lunge.', 'luft[^.]{0,40}(stroem|gelangt|fliesst|hinein|lunge)|lunge[^.]{0,40}luft')] },
