@@ -1,6 +1,6 @@
 # Regeln für die Lernwebsites
 
-Diese Datei gilt für alle vier Repos: Lernportal, Lernspiele (Lernarena), NT-Tools und Mathematik-Tools.
+Diese Datei gilt für alle vier Repos: Lernportal, Lernarena, NT-Tools und Mathematik-Tools.
 Die Websites laufen auf Vercel und werden von einer Schweizer Oberstufenklasse benutzt (Schülerlaptops mit Microsoft Edge, teils Smartphones).
 
 ## Zusammenarbeit
@@ -13,17 +13,31 @@ Die Websites laufen auf Vercel und werden von einer Schweizer Oberstufenklasse b
 - Bilder zum Beschriften: Markierpunkte ganz am äusseren Ende der Beschriftungslinie, nicht auf dem Objekt.
 - Nie Passwörter oder Schlüssel in den Code schreiben. Sie stehen in den Vercel-Umgebungsvariablen.
 
-## Aufwand selbst einschätzen
+## Schlanker Ablauf
 
-Die Lehrperson lässt die Sitzung normalerweise auf Aufwand «Hoch» (high) laufen und möchte nicht jedes Mal umstellen. Schätze jede Aufgabe selbst ein:
+Ziel: gute Qualität mit möglichst wenig Verbrauch. Nichts doppelt lesen, prüfen oder berichten.
 
-- **Klein** (Farben, Beschriftungen der Oberfläche, ein einzelner Knopf; nie Fragensätze): direkt und ohne Umwege erledigen, keinen Agenten starten.
-- **Normal** (neue Spielvariante, neuer Trainer, klar beschriebener Fehler): selbst in der Sitzung programmieren.
-- **Fragensätze** (neue oder geänderte Fragen, Antworten, Erklärungen): immer wie eine schwierige Aufgabe behandeln, siehe «Fragensätze». Auch bei einer einzelnen Frage.
-- **Schwierig** (Live-Verbindung, Lobby, Login, Speichern, Fehler mit unklarer Ursache, etwas ist schon einmal misslungen): einen Agenten mit Aufwand «xhigh» die Ursache oder den Plan erarbeiten lassen, danach umsetzen.
-- Der Prüf-Agent läuft mit Aufwand «medium», bei schwierigen Aufgaben mit «high».
+- **Klein** (Farben, Beschriftungen, ein Knopf, ein einzelner Text, kleine Korrektur): direkt erledigen, selbst kurz anschauen. Kein Team, kein Prüf-Agent.
+- **Normal** (neues Spiel, neuer Trainer, neue Kategorie): selbst in der Sitzung programmieren und testen, danach **eine** Runde mit einem Prüf-Agenten (Aufwand «medium»).
+- **Schwierig** (Live-Verbindung, Lobby, Login, Speichern, unklare Ursache, schon einmal misslungen): zuerst Ursache oder Plan mit Aufwand «xhigh» erarbeiten, dann umsetzen, danach eine Runde mit einem Prüf-Agenten (Aufwand «high»).
+- **Fragensätze:** siehe unten. Ein einzelner geänderter Text ist «klein», wird aber am Themenblatt kontrolliert.
 
-Diese Datei ist der ausdrückliche Auftrag, den Aufwand für Agenten so zu setzen. Wenn «Sehr hoch» für die ganze Sitzung sinnvoller wäre, zu Beginn in einem Satz sagen. Im Schlussbericht in einem Satz erwähnen, welche Einschätzung gewählt wurde.
+Diese Datei ist der ausdrückliche Auftrag, Agenten so einzusetzen und den Aufwand so zu setzen. Mehr Agenten oder Runden nur, wenn die Lehrperson es verlangt.
+
+**Sitzungen:** Pro Auftrag eine frische Sitzung. Kurz darauf noch etwas am gleichen Auftrag: gleiche Sitzung. Am nächsten Tag oder bei einem neuen Thema: neue Sitzung.
+
+**Lesen:** Nur die Dateien und Abschnitte öffnen, die der Auftrag braucht. Agenten bekommen im Auftrag genau gesagt, welche Dateien und welches Themenblatt sie lesen sollen.
+
+**Berichten:** Ein kurzer Bericht am Schluss: was gemacht wurde, was offen ist. Keine Zwischenberichte, nichts mehrfach zusammenfassen.
+
+## Unterlagen: Themenblätter
+
+Die Unterlagen liegen im privaten Google Drive der Lehrperson, nicht auf GitHub (die Repos sind öffentlich). Aufbau: Ordner «NT-Tools» → «1. Oberstufe» / «2. Oberstufe» / «3. Oberstufe» → Kapitel → Dossier und Themenblätter.
+
+- Ein Themenblatt fasst ein Unterkapitel auf 1 bis 2 Seiten zusammen: Lernziele, Zusammenfassung, Fachbegriffe, wichtige Aussagen, Seitenzahlen im Dossier. Beispiel: «1.3 Mikroskopieren».
+- **Zuerst nur das Themenblatt des betroffenen Unterkapitels lesen.** Das ganze Dossier nur öffnen, wenn das Blatt eine Frage offen lässt, und dann nur die genannten Seiten.
+- Kommt ein neues Dossier dazu: einmal lesen, Themenblätter gleich aufgebaut anlegen, im richtigen Ordner ablegen.
+- Dossiers, Themenblätter und längere Abschnitte daraus nie ins Repo legen.
 
 ## Fragensätze: höchste Qualität
 
@@ -31,13 +45,13 @@ Die Fragen bestimmen direkt, was die SuS lernen. Fachliche Richtigkeit geht vor 
 
 **Beim Erstellen**
 
-- Vom Lehrmittel, Dossier oder den Lernzielen ausgehen, die die Lehrperson liefert. Fehlt die Grundlage, danach fragen. Nichts erfinden.
+- Vom Themenblatt, Dossier oder den Lernzielen ausgehen, die die Lehrperson liefert. Fehlt die Grundlage, danach fragen. Nichts erfinden.
 - Fachbegriffe genau so verwenden wie im Lehrmittel.
 - Alle Lernziele abdecken und nicht nur Begriffe abfragen, sondern auch Verstehen und Anwenden.
 - Sprache für die Oberstufe (Realschule): kurze Sätze, eine Sache pro Frage, keine doppelten Verneinungen.
 - Falsche Antworten sollen typische Denkfehler aufgreifen, aber eindeutig falsch sein. Die richtige Antwort darf nicht durch Länge, Wortlaut oder Grammatik auffallen.
 
-**Danach prüft ein separater Agent mit Aufwand «xhigh» den Inhalt**, zusätzlich zum Test im Browser. Er bekommt die Fragen und die Unterlagen, aber nicht die Überlegungen des Erstellers. Er kontrolliert jede Frage einzeln, keine Stichproben:
+**Danach prüft ein separater Agent mit Aufwand «xhigh» den Inhalt, einmal.** Werden die gleichen Fragen auf mehreren Websites gebraucht (NT-Tools und Lernarena), gilt diese eine Prüfung für alle. Nur neue oder geänderte Fragen prüfen, nicht den ganzen Bestand. Der Agent bekommt die Fragen und das Themenblatt, aber nicht die Überlegungen des Erstellers. Er kontrolliert jede dieser Fragen einzeln, keine Stichproben:
 
 1. Er löst die Frage zuerst selbst, ohne die hinterlegte Lösung anzusehen, und vergleicht erst dann.
 2. Ist die Lösung fachlich richtig und stimmt sie mit den Unterlagen überein?
@@ -48,34 +62,31 @@ Die Fragen bestimmen direkt, was die SuS lernen. Fachliche Richtigkeit geht vor 
 
 Im Schlussbericht alle fachlich unsicheren Fragen einzeln auflisten, damit die Lehrperson entscheidet. Nie eine unsichere Frage stillschweigend übernehmen.
 
-## Qualitätskontrolle: nach jeder Programmierung, ohne Aufforderung
+## Qualitätskontrolle: ohne Aufforderung
 
 1. Selbst testen und gefundene Fehler beheben.
-2. Danach einen separaten Agenten als Qualitätskontrolle starten. Er bekommt nur die Beschreibung, was funktionieren soll, und wie man die Seite lokal startet. Er erfährt nicht, was der Programmierer schon geprüft hat oder wo er Fehler vermutet.
-3. Der Prüf-Agent spielt im echten Browser alles bis zum Endbildschirm durch, ändert keinen Code und meldet nur Fehler, die er zweimal auslösen konnte. Unsicheres meldet er separat als Verdacht.
-4. Gemeldete Fehler selbst nachstellen, beheben und vom Prüf-Agenten nochmals kontrollieren lassen. Höchstens drei Runden, danach offene Punkte melden.
-5. Kurzer Bericht: was getestet wurde, was behoben wurde, was offen ist und was nicht geprüft werden konnte.
+2. Bei «normal» und «schwierig» danach **einen** separaten Prüf-Agenten starten. Er bekommt nur die Beschreibung, was funktionieren soll, und wie man die Seite lokal startet. Er erfährt nicht, was der Programmierer schon geprüft hat oder wo er Fehler vermutet.
+3. Der Prüf-Agent testet im echten Browser, ändert keinen Code und meldet nur echte Fehler, die er zweimal auslösen konnte. Keine Geschmacksfragen und keine Verbesserungsideen. Unsicheres meldet er kurz als Verdacht.
+4. Gemeldete Fehler nachstellen, beheben und **selbst** kontrollieren. Keine zweite Runde. Ausnahme: Bei «schwierig» prüft der gleiche Agent die behobenen Fehler einmal nach.
 
 ### Übersichtlichkeit und Bedienung
 
-Ziel: clean, übersichtlich und ohne Erklärung bedienbar, für SuS und Lehrperson. Der Prüf-Agent beurteilt jede betroffene Ansicht auf Screenshots und meldet auch:
+Ziel: clean, übersichtlich und ohne Erklärung bedienbar, für SuS und Lehrperson. Darauf achtet, wer programmiert, selbst; der Prüf-Agent macht dazu keine Vorschlagsliste. In neuen Ansichten direkt umsetzen:
 
-- **Unnötige Texte:** Erklärungen, die niemand braucht, Wiederholungen, technische Hinweise. Jeder Text muss beim Bedienen helfen, sonst weg oder kürzer.
-- **Unnötige Felder und Knöpfe:** alles, was selten gebraucht wird, doppelt vorkommt oder sich mit einer guten Voreinstellung erledigt.
-- **Schlechte Darstellung:** überladene Ansichten, unklare Reihenfolge, zu kleine Schrift (vor allem am Beamer), ungleiche Abstände, uneinheitliche Knöpfe, unnötiges Scrollen, Wichtiges unter dem Bildrand.
-- **Umständliche Wege:** Wie viele Klicks braucht es bis zum Spielstart? Ist sofort klar, was als Nächstes zu tun ist?
+- **Keine unnötigen Texte:** keine Erklärungen, die niemand braucht, keine Wiederholungen, keine technischen Hinweise.
+- **Keine unnötigen Felder und Knöpfe:** nichts doppelt, lieber eine gute Voreinstellung.
+- **Klare Darstellung:** logische Reihenfolge, genug grosse Schrift (vor allem am Beamer), gleiche Abstände, einheitliche Knöpfe, wenig Scrollen, Wichtiges nicht unter dem Bildrand.
+- **Kurze Wege:** wenige Klicks bis zum Spielstart, immer klar, was als Nächstes zu tun ist.
 
-Jeder Vorschlag nennt Ansicht, Problem und konkrete Lösung (bei Texten: alter Text und neuer Text oder «streichen»), sortiert nach Nutzen. Höchstens zehn pro Durchgang, keine reinen Geschmacksfragen. Hinweise zu Datenschutz, Sicherheit, Datenverlust und Fehlern nie als unnötig einstufen.
-
-In der eigenen neuen Arbeit setzt Claude solche Verbesserungen direkt um. Vorschläge zu bestehenden Ansichten kommen in den Schlussbericht, und die Lehrperson entscheidet.
+Hinweise zu Datenschutz, Sicherheit, Datenverlust und Fehlern nie als unnötig entfernen. Fällt an bestehenden Ansichten etwas stark auf, höchstens in einem Satz im Schlussbericht erwähnen.
 
 ### Umfang
 
-- Nur Farbe oder Beschriftung der Oberfläche geändert: kein Prüf-Agent, kurz selbst anschauen.
-- Kleine Änderung an einer Funktion: Prüf-Agent testet diese Funktion und was direkt davon abhängt.
-- Neues Spiel, neuer Trainer oder Änderung an gemeinsamem Code (Verbindung, Login, Fragensätze, Speichern): alles durchspielen.
+- Änderung an einer bestehenden Funktion: diese Funktion und was direkt davon abhängt.
+- Neues Spiel oder neuer Trainer: das Neue bis zum Endbildschirm durchspielen, nicht die ganze Website.
+- Änderung an gemeinsamem Code (Verbindung, Login, Speichern): jedes Spiel, das ihn benutzt, einmal durchspielen.
 
-### Immer mitprüfen
+### Dabei mitprüfen, soweit betroffen
 
 - Grössen 1366x768 (Schülerlaptop) und 390x844 (Handy), bei Beamer-Ansichten auch 1920x1080
 - richtige und falsche Antworten, Punkte und Endstand
