@@ -211,9 +211,9 @@ li.chunk{display:block}ol.plist li.chunk{display:list-item}
 <style>
 /* Runde: Der Knopf bleibt unten am Bildschirm sichtbar, am Laptop stehen Begriffe und Antworten neben dem Bild */
 html{scroll-padding-bottom:84px}
-#task .actions{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:10px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 15px 15px}
-#task .actions:has(>[style*="none"]:only-child){display:none}
-@media (max-height:430px){#task .actions{padding:5px 22px}}#task .stand{margin-right:auto;align-self:center;font-weight:700}@media (max-height:280px){#task .actions{position:static}}
+#task .actions{margin:18px -22px -22px;padding:0 22px;background:var(--card);box-shadow:0 -1px 0 var(--line);border-radius:0 0 15px 15px}#task .actions>*{margin-top:10px;margin-bottom:10px}
+#task .actions.haft{position:sticky;bottom:0;z-index:5}
+@media (max-height:430px){#task .actions>*{margin-top:5px;margin-bottom:5px}}#task .stand{margin-right:auto;align-self:center;font-weight:700}@media (max-height:280px){#task .actions.haft{position:static}}
 .runde .diagram img{max-height:max(var(--mh,0px),min(62vh,max(300px,calc(100vh - 290px))))}
 .runde .diagram svg{height:min(62vh,max(300px,calc(100vh - 290px)))}
 .runde .diagram.tall{width:min(100%,max(590px,calc(76vh * .952)))}.runde .diagram.tall svg{width:100%;height:auto}
@@ -269,12 +269,12 @@ function andereWoerter(alt, name) { const g = {}, k0 = norm(name || ''), teile =
 function spellItem(yours, name, more) { const x = norm(yours), kurz = x.replace(/^(ein|eine|einen|einem|einer|der|die|das|den|dem) (?=.)/, ''), nah = w => Math.min(lev(norm(w), x), lev(norm(w), kurz));
   const ok = [name, ...(more || [])]; // ein anderes richtiges Wort nur zeigen, wenn es dem getippten sehr nahe ist, sonst das Lernwort
   const right = ok.filter((w, i) => !i || nah(w) <= (kurz.length < 7 ? 1 : 2)).sort((a, b) => nah(a) - nah(b))[0]; return { yours: yours.trim(), right, ok }; }
-function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; btn.focus(); return; } btn.style.display = 'none';
+function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; btn.focus(); return; } btn.style.display = ''; btn.disabled = true;
   const inps = [...el.querySelectorAll('.fixinp')]; const okAll = () => inps.every(x => x.dataset.ok === '1');
   inps.forEach(inp => { const it = list[inp.dataset.i]; const oks = (it.ok || [it.right]).map(w => w.toLowerCase()); const mark = el.querySelector(`.fixok[data-i="${inp.dataset.i}"]`);
-    inp.oninput = () => { const good = oks.includes(inp.value.trim().replace(/\s+/g, ' ').toLowerCase()); inp.dataset.ok = good ? '1' : '0';
+    inp.oninput = () => { const good = oks.includes(inp.value.normalize('NFC').trim().replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').toLowerCase()); inp.dataset.ok = good ? '1' : '0';
       inp.classList.toggle('good', good); mark.textContent = good ? '✓' : '';
-      if (okAll()) { btn.style.display = ''; inps.forEach(x => x.disabled = true); btn.focus(); } };
+      if (okAll()) { btn.disabled = false; inps.forEach(x => x.disabled = true); btn.focus(); } };
     inp.onkeydown = e => { if (e.key === 'Enter' && inp.dataset.ok !== '1') { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400); } }; });
   inps[0].focus(); }
 const pc = (v, max) => (v / max * 100) + '%';
@@ -1012,8 +1012,12 @@ addEventListener('beforeunload', e => { if (laeuft && document.querySelector('di
 homeBtn.onclick = () => laeuft ? frageVerlassen(home) : home();
 document.querySelectorAll('header a:not([target])').forEach(a => a.addEventListener('click', e => { if (!laeuft || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); frageVerlassen(() => { home(); setTimeout(() => { location.href = a.href; }, 120); }); }));
 if (inRunde()) history.replaceState(null, ''); // nach dem Neuladen gibt es keine Runde mehr
+history.scrollRestoration = 'manual'; // «Zurück» mit Rückfrage soll nicht an den Seitenanfang springen
 // Rückmeldung ganz zeigen, wenn sie unter dem Knopf oder unter dem Bildschirmrand liegt
-function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) return; let ab = 0;
+// Die Leiste mit dem Knopf haftet nur unten, wenn die Seite scrollt. Nie mit display:none oder :has() verstecken (Safari)
+const haften = () => { const a = document.querySelector('#task .actions'); if (a) a.classList.toggle('haft', a.offsetHeight > 0 && document.documentElement.scrollHeight > innerHeight + 1); };
+addEventListener('resize', haften);
+function zeigeRueckmeldung(box) { if (window.ResizeObserver) new ResizeObserver(haften).observe(box); const fb = box.querySelector('#fb'); if (!fb) return; let ab = 0;
   box.addEventListener('click', e => { if (performance.now() < ab && e.target.closest('#task .actions')) { e.stopPropagation(); e.preventDefault(); } }, true); // Ein Doppelklick überspringt die Rückmeldung nicht
   new MutationObserver(() => { ab = performance.now() + 500; requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
     const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); const f = document.activeElement, feld = f && f.matches('#task .slot input') ? f.getBoundingClientRect().top - 14 : 1e4; // das Feld zum Verbessern bleibt im Bild
