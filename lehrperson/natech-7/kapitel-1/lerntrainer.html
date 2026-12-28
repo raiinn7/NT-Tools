@@ -657,7 +657,7 @@ const ERF = [
   { n:'Waschmaschine', emo:'🧺', alt:['waschmaschine'], fr:'Man wusch die Wäsche von Hand auf einem Waschbrett.', he:'Eine Maschine wäscht die Wäsche, während man etwas anderes macht.' }
 ];
 const ERF_TXT = {
-  intro: 'Entdeckungen und Erfindungen verändern das Leben der Menschen. Sie entstehen aber nicht immer geplant. Nicht jede Forschung läuft genau nach dem Experimentierkreislauf ab. Manchmal passiert eine Entdeckung durch Zufall.',
+  intro: 'Entdeckungen und Erfindungen verändern das Leben der Menschen. Sie entstehen aber nicht immer geplant. Nicht jede Forschung läuft genau nach dem Experimentierprozess ab. Manchmal passiert eine Entdeckung durch Zufall.',
   peni: 'Alexander Fleming war ein schottischer Arzt. Er arbeitete in einem Forschungslabor in London. Im Sommer 1928 liess er Glasschälchen mit Bakterien in seinem Labor stehen und ging in die Ferien. Als er zurückkam, war auf den Schälchen ein Schimmelpilz gewachsen. Rund um den Schimmelpilz waren die Bakterien gestorben. Der Schimmelpilz hatte also einen Stoff gebildet, der Bakterien tötet. Weil der Schimmelpilz Penicillium heisst, nannte Fleming den Wirkstoff Penicillin.',
   peni2: 'Manche Bakterien verursachen Krankheiten wie Lungenentzündung oder Blutvergiftung. Früher starben viele Menschen daran. Ein Medikament gegen solche Krankheiten nennt man Antibiotikum. Penicillin war das erste Antibiotikum. Es wird auch heute noch verwendet. Fleming hatte das nicht geplant: Die Entdeckung war ein Zufall.',
   postit: 'Auch der Post-it entstand durch Zufall. Ein Forscher wollte einen starken Kleber entwickeln. Sein Kleber war aber sehr schwach. Später merkte man: Genau dieser schwache Kleber ist praktisch, denn man kann die Zettel ablösen und wieder neu aufkleben.' };
@@ -706,7 +706,7 @@ const erfHeute = it => taskMC(`<span class="memo">${it.emo}</span> <b>${esc(it.n
 const erfWhich = it => taskMC(`Welche Erfindung oder Entdeckung hat das verändert?<br><span style="font-weight:400"><b>Früher:</b> ${esc(it.fr)}<br><b>Heute:</b> ${esc(it.he)}</span>`, it.n, ERF_WRONG[it.n].n);
 const PENI_MC = [
   () => taskMC('Wer hat das Penicillin entdeckt?', 'Alexander Fleming', ['Albert Einstein', 'Marie Curie', 'Isaac Newton']),
-  () => taskMC('Wie wurde das Penicillin entdeckt?', 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', ['Durch Planung: Fleming folgte genau dem Experimentierkreislauf.', 'Durch einen Patienten: Er brachte den Schimmelpilz ins Labor.', 'Durch langes Suchen: Fleming suchte im Wald nach einem Schimmelpilz.']),
+  () => taskMC('Wie wurde das Penicillin entdeckt?', 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', ['Durch Planung: Fleming folgte genau dem Experimentierprozess.', 'Durch einen Patienten: Er brachte den Schimmelpilz ins Labor.', 'Durch langes Suchen: Fleming suchte im Wald nach einem Schimmelpilz.']),
   () => taskMC('Was hat der Schimmelpilz mit den Bakterien gemacht?', 'Er hat die Bakterien in seiner Umgebung abgetötet.', ['Er hat die Bakterien schneller wachsen lassen.', 'Er hat die Bakterien in Schimmelpilze verwandelt.', 'Er hat nichts mit den Bakterien gemacht.']),
   () => taskMC('Wofür braucht man Penicillin?', 'Als Medikament gegen Krankheiten durch Bakterien.', ['Als Medikament gegen alle Krankheiten.', 'Als Mittel gegen Schimmelpilze in der Wohnung.', 'Als Impfung, damit man nie krank wird.']),
   () => taskMC('Was zeigt die Geschichte vom Post-it?', 'Auch ein «Fehler» kann zu einer nützlichen Erfindung führen.', ['Ein Kleber muss immer stark sein.', 'Erfindungen funktionieren nur beim ersten Versuch.', 'Nur geplante Experimente führen zu Erfindungen.']),
@@ -714,7 +714,7 @@ const PENI_MC = [
   () => taskMC('Was ist ein Antibiotikum?', 'ein Medikament gegen Krankheiten, die durch Bakterien entstehen', ['ein Medikament gegen alle Krankheiten, die es gibt', 'ein Schimmelpilz, der auf altem Brot wächst', 'ein Glasschälchen, in dem Bakterien wachsen']),
   () => taskMC('Warum ist der schwache Kleber beim Post-it praktisch?', 'Man kann den Zettel ablösen und wieder neu aufkleben.', ['Der Zettel klebt für immer am gleichen Ort.', 'Der Zettel klebt nur auf anderen Zetteln.', 'Der Kleber tötet Bakterien auf dem Zettel ab.'])  ];
 const RF_ITEMS = [
-  ['Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.', false, 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.'],
+  ['Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.', false, 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.'],
   ['Fleming hatte geplant, ein Medikament aus einem Schimmelpilz herzustellen.', false, 'Er liess die Schälchen nur zufällig über die Ferien stehen.'],
   ['Penicillin war das erste Antibiotikum.', true, 'Penicillin war das erste Antibiotikum und wird heute noch verwendet.'],
   ['Erfindungen und Entdeckungen verändern das Leben der Menschen.', true, 'Zum Beispiel kommt das Wasser dank der Wasserleitung direkt ins Haus.'],
@@ -743,8 +743,8 @@ QUIZ.erf = () => [
   taskMC('Wer hat das Penicillin entdeckt?', 'Alexander Fleming', ['Albert Einstein', 'Marie Curie', 'Isaac Newton']),
   taskMC('Warum ist der Schimmelpilz auf Flemings Schälchen gewachsen?', 'Fleming liess die Schälchen mit Bakterien stehen und ging in die Ferien.', ['Fleming hat den Schimmelpilz absichtlich gesät.', 'Ein Kollege hat den Schimmelpilz gebracht.', 'Der Schimmelpilz kam aus dem Kühlschrank.']),
   taskMC('Was hat Fleming entdeckt?', 'Der Schimmelpilz bildet einen Stoff, der Bakterien tötet.', ['Der Schimmelpilz macht Bakterien grösser.', 'Bakterien fressen Schimmelpilze.', 'Der Schimmelpilz ist giftig für Menschen.']),
-  taskMC('Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', 'Nein, manche Entdeckungen passieren durch Zufall.', ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.']),
-  taskMC('Wie entstand der Post-it?', 'Ein Forscher wollte einen starken Kleber, aber sein Kleber wurde zu schwach.', ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Eine Schule brauchte Zettel und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.']),
+  taskMC('Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?', 'Nein, manche Entdeckungen passieren durch Zufall.', ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.']),
+  taskMC('Wie entstand der Post-it?', 'Ein Forscher wollte einen starken Kleber, aber sein Kleber wurde zu schwach.', ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Eine Schule brauchte Zettel und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.']),
   taskMC('Was hat die Wasserleitung verändert?', 'Früher holte man das Wasser beim Brunnen, heute fliesst es direkt ins Haus.', ['Früher gab es gar kein Trinkwasser, heute schon.', 'Das Wasser kommt dadurch warm aus dem Hahn.', 'Man braucht heute weniger Wasser zum Kochen.']) ];
 
 function learn(cid) { const cat = CATS.find(c => c.id === cid); homeBtn.style.display = ''; stopReading(); const passed = store.get()[cid + '_quiz'];
