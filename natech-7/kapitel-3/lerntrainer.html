@@ -213,7 +213,7 @@ li.chunk{display:block}ol.plist li.chunk{display:list-item}
 html{scroll-padding-bottom:84px}
 #task .actions{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:10px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 15px 15px}
 #task .actions:has(>[style*="none"]:only-child){display:none}
-@media (max-height:430px){#task .actions{padding:5px 22px}}@media (max-height:280px){#task .actions{position:static}}
+@media (max-height:430px){#task .actions{padding:5px 22px}}#task .stand{margin-right:auto;align-self:center;font-weight:700}@media (max-height:280px){#task .actions{position:static}}
 .runde .diagram img{max-height:max(var(--mh,0px),min(62vh,max(300px,calc(100vh - 290px))))}
 .runde .diagram svg{height:min(62vh,max(300px,calc(100vh - 290px)))}
 .runde .diagram.tall{width:min(100%,max(590px,calc(76vh * .952)))}.runde .diagram.tall svg{width:100%;height:auto}
@@ -221,6 +221,7 @@ html{scroll-padding-bottom:84px}
   .runde header{padding:6px 24px}.runde header h1{font-size:19px}.runde header .btn{padding:7px 16px!important}
   .runde main{max-width:1100px;padding-top:12px}.runde .panel{padding-top:14px}.runde .top{margin-bottom:8px}.runde .q{margin-bottom:10px}
 }
+@media (min-width:641px) and (max-height:520px){.runde .diagram img{max-height:470px}}
 @media (min-width:900px){
   .neben{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;align-items:start}.neben.breit{grid-template-columns:minmax(0,1fr) 270px}
   .neben .bank{position:sticky;top:12px;margin:0;justify-content:flex-start;align-content:flex-start;gap:7px}.neben .chip{padding:4px 12px;font-size:15.5px}
@@ -1332,7 +1333,8 @@ function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) 
   box.addEventListener('click', e => { if (performance.now() < ab && e.target.closest('#task .actions')) { e.stopPropagation(); e.preventDefault(); } }, true); // Ein Doppelklick überspringt die Rückmeldung nicht
   new MutationObserver(() => { ab = performance.now() + 500; requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
     const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); const f = document.activeElement, feld = f && f.matches('#task .slot input') ? f.getBoundingClientRect().top - 14 : 1e4; // das Feld zum Verbessern bleibt im Bild
-    if (zuTief > 0) scrollBy(0, Math.max(0, Math.min(zuTief, r.top - 10, feld))); }); }).observe(fb, { childList: true }); }
+    if (zuTief > 0) scrollBy(0, Math.max(0, Math.min(zuTief, r.top - 10, feld)));
+    if (a) { a.querySelector('.stand')?.remove(); if (fb.getBoundingClientRect().top > a.getBoundingClientRect().top - 40) a.insertAdjacentHTML('afterbegin', `<span class="stand">${esc(fb.firstElementChild.firstChild.textContent)}</span>`); } }); }).observe(fb, { childList: true }); }
 // Freischaltung: Themen mit Lernteil brauchen zuerst die Verständnisfragen; sonst ist Stufe 3 erst nach Stufe 2 (mind. 70 %) offen
 const UNLOCK = 70;
 function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
