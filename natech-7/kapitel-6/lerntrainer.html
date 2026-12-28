@@ -214,8 +214,8 @@ li.chunk{display:block}ol.plist li.chunk{display:list-item}
 html{scroll-padding-bottom:84px}
 #task .actions{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:10px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 15px 15px}
 #task .actions:has(>[style*="none"]:only-child){display:none}
-@media (max-height:430px){#task .actions{position:static}}
-.runde .diagram img{max-height:min(62vh,max(300px,calc(100vh - 290px)))}
+@media (max-height:430px){#task .actions{padding:5px 22px}}@media (max-height:280px){#task .actions{position:static}}
+.runde .diagram img{max-height:max(var(--mh,0px),min(62vh,max(300px,calc(100vh - 290px))))}
 .runde .diagram svg{height:min(62vh,max(300px,calc(100vh - 290px)))}
 .runde .diagram.tall{width:min(100%,max(590px,calc(76vh * .952)))}.runde .diagram.tall svg{width:100%;height:auto}
 @media (min-width:641px){
@@ -284,7 +284,7 @@ const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.
   set(k, v) { try { const s = store.get(); if (!s[k] || v > s[k]) { s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } } catch (e) {} } };
 const starsFor = p => p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
 const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : '<span class="off">★</span>').join('') + '</span>';
-function diagramHTML(D) { return `<div class="diagram" id="dia"><img src="${IMG[D.img]}" alt=""></div>`; }
+function diagramHTML(D) { return `<div class="diagram" id="dia"${D.mh ? ` style="--mh:${D.mh}px"` : ''}><img src="${IMG[D.img]}" alt=""></div>`; }
 /* ---------- Aufgabentypen ---------- */
 // Jede Aufgabe: { render(el, done) } ; done(punkte, max)
 // Lange Namen im Beschriftungsfeld an einer sinnvollen Stelle trennen (weicher Trennstrich, nur sichtbar wenn nötig)
@@ -341,7 +341,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
         el.querySelector('#fb').innerHTML = `<div class="fb ok">Alles richtig!${first < max ? `<span class="why">Beim ersten Versuch hattest du ${first} von ${max} richtig – das zählt für die Punkte.</span>` : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
         if (bank) bank.style.display = 'none'; btn.textContent = 'Weiter →'; btn.onclick = () => done(first, max); gateNext(el, btn, spell); } };
     btn.onclick = run;
-    if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) btn.click(); });
+    if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) { e.preventDefault(); btn.click(); } });
   } }; }
 
 function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc((p.q || p.s)[0], D.w)};top:${pc((p.q || p.s)[1], D.h)}"></div>`).join(''); }
@@ -514,7 +514,7 @@ const picMC = (img, q, correct, wrong, why, w = 200) => ({ max: 1, render(el, do
 
 // Abbildungen zum Beschriften: p = Punkt auf dem Teil, s = Mitte des Beschriftungsfelds, q = äusseres Ende der Beschriftungslinie (dort sitzt der Markierpunkt),
 // nicht = Namen, die bei «Stimmt das?» nie als falscher Name kommen (weil sie auch passen könnten)
-const BRENNER = {"img": "brenner", "w": 940, "h": 990, "sw": 23, "parts": [{"name": "Flamme", "p": [300, 138], "s": [116, 138], "q": [230, 138], "alt": ["flamme"], "nicht": ["Innenkegel", "Aussenkegel"]}, {"name": "Aussenkegel", "p": [414, 100], "s": [794, 70], "q": [680, 70], "alt": ["aussenkegel", "äusserer kegel", "aeusserer kegel"], "nicht": ["Flamme"]}, {"name": "Innenkegel", "p": [406, 196], "s": [794, 196], "q": [680, 196], "alt": ["innenkegel", "innerer kegel"], "nicht": ["Flamme"]}, {"name": "Brennerrohr", "p": [434, 400], "s": [794, 400], "q": [680, 400], "alt": ["brennerrohr", "rohr"]}, {"name": "Gasdüse", "p": [416, 672], "s": [794, 560], "q": [680, 560], "alt": ["gasdüse", "gasduese", "düse", "duese"]}, {"name": "Luftregulierung", "p": [462, 707], "s": [794, 670], "q": [680, 670], "alt": ["luftregulierung", "luftzufuhr", "luftregler"]}, {"name": "Gasregulierung", "p": [652, 776], "s": [794, 776], "q": [738, 776], "alt": ["gasregulierung", "gaszufuhr", "gasregler"]}]};
+const BRENNER = {"img": "brenner", "mh": 470, "w": 940, "h": 990, "sw": 23, "parts": [{"name": "Flamme", "p": [300, 138], "s": [116, 138], "q": [230, 138], "alt": ["flamme"], "nicht": ["Innenkegel", "Aussenkegel"]}, {"name": "Aussenkegel", "p": [414, 100], "s": [794, 70], "q": [680, 70], "alt": ["aussenkegel", "äusserer kegel", "aeusserer kegel"], "nicht": ["Flamme"]}, {"name": "Innenkegel", "p": [406, 196], "s": [794, 196], "q": [680, 196], "alt": ["innenkegel", "innerer kegel"], "nicht": ["Flamme"]}, {"name": "Brennerrohr", "p": [434, 400], "s": [794, 400], "q": [680, 400], "alt": ["brennerrohr", "rohr"]}, {"name": "Gasdüse", "p": [416, 672], "s": [794, 560], "q": [680, 560], "alt": ["gasdüse", "gasduese", "düse", "duese"]}, {"name": "Luftregulierung", "p": [462, 707], "s": [794, 670], "q": [680, 670], "alt": ["luftregulierung", "luftzufuhr", "luftregler"]}, {"name": "Gasregulierung", "p": [652, 776], "s": [794, 776], "q": [738, 776], "alt": ["gasregulierung", "gaszufuhr", "gasregler"]}]};
 const AGGR = {"was": "Übergang", "img": "aggregat", "w": 1180, "h": 580, "sw": 17, "parts": [{"name": "schmelzen", "p": [371, 244], "s": [371, 206], "q": [371, 206], "alt": ["schmelzen"]}, {"name": "verdampfen", "p": [805, 244], "s": [805, 206], "q": [805, 206], "alt": ["verdampfen", "sieden", "verdampfen oder sieden", "verdunsten"]}, {"name": "kondensieren", "p": [805, 312], "s": [805, 350], "q": [805, 350], "alt": ["kondensieren"]}, {"name": "erstarren", "p": [371, 312], "s": [371, 350], "q": [371, 350], "alt": ["erstarren", "gefrieren", "gefrieren oder erstarren"]}, {"name": "sublimieren", "p": [585, 102], "s": [585, 72], "q": [585, 72], "alt": ["sublimieren"]}, {"name": "resublimieren", "p": [585, 516], "s": [585, 546], "q": [585, 546], "alt": ["resublimieren"]}]};
 const FILTR = {"img": "filtr", "w": 1400, "h": 690, "sw": 14, "parts": [{"name": "Stoffgemisch", "p": [290, 222], "s": [106, 330], "q": [210, 330], "alt": ["stoffgemisch", "gemisch"], "nicht": ["Rückstand"]}, {"name": "Filter", "p": [548, 252], "s": [600, 124], "q": [600, 150], "given": true, "alt": ["filter"]}, {"name": "Rückstand", "p": [462, 332], "s": [106, 430], "q": [210, 430], "alt": ["rückstand", "rueckstand"], "nicht": ["Stoffgemisch"]}, {"name": "Filtrat", "p": [420, 590], "s": [106, 560], "q": [210, 560], "alt": ["filtrat"]}, {"name": "Filterpapier", "p": [1026, 271], "s": [1294, 190], "q": [1190, 190], "alt": ["filterpapier"], "nicht": ["Filter", "Pore"]}, {"name": "Pore", "p": [961, 384], "s": [1294, 400], "q": [1190, 400], "alt": ["pore", "poren"], "nicht": ["Filter", "Filterpapier"]}, {"name": "Trichter", "p": [1038, 368], "s": [1294, 300], "q": [1190, 300], "alt": ["trichter"], "nicht": ["Filter"]}]};
 const EXTR = {"img": "extr", "w": 1060, "h": 690, "sw": 18, "parts": [{"name": "Lösungsmittel", "p": [390, 220], "s": [149, 330], "q": [250, 330], "alt": ["lösungsmittel", "loesungsmittel", "wasser"]}, {"name": "Stoffgemisch", "p": [576, 318], "s": [901, 250], "q": [800, 250], "alt": ["stoffgemisch", "gemisch", "kaffeepulver"]}, {"name": "Extrakt", "p": [622, 590], "s": [901, 540], "q": [800, 540], "alt": ["extrakt", "kaffee"]}]};
@@ -1254,8 +1254,11 @@ homeBtn.onclick = () => laeuft ? frageVerlassen(home) : home();
 document.querySelectorAll('header a:not([target])').forEach(a => a.addEventListener('click', e => { if (!laeuft || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); frageVerlassen(() => { home(); setTimeout(() => { location.href = a.href; }, 120); }); }));
 if (inRunde()) history.replaceState(null, ''); // nach dem Neuladen gibt es keine Runde mehr
 // Rückmeldung ganz zeigen, wenn sie unter dem Knopf oder unter dem Bildschirmrand liegt
-function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) return; new MutationObserver(() => requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
-    const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); if (zuTief > 0) scrollBy(0, Math.min(zuTief, r.top - 10)); })).observe(fb, { childList: true }); }
+function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) return; let ab = 0;
+  box.addEventListener('click', e => { if (performance.now() < ab && e.target.closest('#task .actions')) { e.stopPropagation(); e.preventDefault(); } }, true); // Ein Doppelklick überspringt die Rückmeldung nicht
+  new MutationObserver(() => { ab = performance.now() + 500; requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
+    const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); const f = document.activeElement, feld = f && f.matches('#task .slot input') ? f.getBoundingClientRect().top - 14 : 1e4; // das Feld zum Verbessern bleibt im Bild
+    if (zuTief > 0) scrollBy(0, Math.max(0, Math.min(zuTief, r.top - 10, feld))); }); }).observe(fb, { childList: true }); }
 // Freischaltung: Themen mit Lernteil brauchen zuerst die Verständnisfragen; sonst ist Stufe 3 erst nach Stufe 2 (mind. 70 %) offen
 const UNLOCK = 70;
 function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);

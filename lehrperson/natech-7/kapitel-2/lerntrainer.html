@@ -213,8 +213,8 @@ li.chunk{display:block}ol.plist li.chunk{display:list-item}
 html{scroll-padding-bottom:84px}
 #task .actions{position:sticky;bottom:0;z-index:5;margin:18px -22px -22px;padding:10px 22px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 15px 15px}
 #task .actions:has(>[style*="none"]:only-child){display:none}
-@media (max-height:430px){#task .actions{position:static}}
-.runde .diagram img{max-height:min(62vh,max(300px,calc(100vh - 290px)))}
+@media (max-height:430px){#task .actions{padding:5px 22px}}@media (max-height:280px){#task .actions{position:static}}
+.runde .diagram img{max-height:max(var(--mh,0px),min(62vh,max(300px,calc(100vh - 290px))))}
 .runde .diagram svg{height:min(62vh,max(300px,calc(100vh - 290px)))}
 .runde .diagram.tall{width:min(100%,max(590px,calc(76vh * .952)))}.runde .diagram.tall svg{width:100%;height:auto}
 @media (min-width:641px){
@@ -283,7 +283,7 @@ const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.
   set(k, v) { try { const s = store.get(); if (!s[k] || v > s[k]) { s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } } catch (e) {} } };
 const starsFor = p => p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
 const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : '<span class="off">★</span>').join('') + '</span>';
-function diagramHTML(D) { return `<div class="diagram" id="dia"><img src="${IMG[D.img]}" alt=""></div>`; }
+function diagramHTML(D) { return `<div class="diagram" id="dia"${D.mh ? ` style="--mh:${D.mh}px"` : ''}><img src="${IMG[D.img]}" alt=""></div>`; }
 /* ---------- Aufgabentypen ---------- */
 // Jede Aufgabe: { render(el, done) } ; done(punkte, max)
 // Lange Namen im Beschriftungsfeld an einer sinnvollen Stelle trennen (weicher Trennstrich, nur sichtbar wenn nötig)
@@ -340,7 +340,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
         el.querySelector('#fb').innerHTML = `<div class="fb ok">Alles richtig!${first < max ? `<span class="why">Beim ersten Versuch hattest du ${first} von ${max} richtig – das zählt für die Punkte.</span>` : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
         if (bank) bank.style.display = 'none'; btn.textContent = 'Weiter →'; btn.onclick = () => done(first, max); gateNext(el, btn, spell); } };
     btn.onclick = run;
-    if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) btn.click(); });
+    if (mode === 'type') el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.slot input')) { e.preventDefault(); btn.click(); } });
   } }; }
 
 function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc((p.q || p.s)[0], D.w)};top:${pc((p.q || p.s)[1], D.h)}"></div>`).join(''); }
@@ -912,7 +912,7 @@ LEARN.blut = () => `<h2>Blut und Blutgerinnung</h2>
 QUIZ.blut = () => [bluWhich(BLUT_F[0]), bluWhich(BLUT_F[1]), bluWhich(BLUT_F[2]), mcx(BLUT_MC[0]), mcx(BLUT_MC[1]), mcx(BLUT_MC[5])];
 
 /* ---------- 7 Blutkreislauf, Blutgefässe & Herz ---------- */
-const HERZ = { img: 'herz', w: 1100, h: 880, parts: [
+const HERZ = { img: 'herz', mh: 470, w: 1100, h: 880, parts: [
   { name: 'Hohlvene', alt: ['hohlvene', 'hohlvenen', 'körpervene', 'koerpervene'], p: [376, 96], s: [156, 70], q: [250, 70] },
   { name: 'Aorta', alt: ['aorta', 'körperarterie', 'koerperarterie'], p: [646, 166], s: [944, 110], q: [850, 110] },
   { name: 'Lungenarterie', alt: ['lungenarterie'], p: [740, 216], s: [944, 190], q: [850, 190] },
@@ -1317,8 +1317,11 @@ homeBtn.onclick = () => laeuft ? frageVerlassen(home) : home();
 document.querySelectorAll('header a:not([target])').forEach(a => a.addEventListener('click', e => { if (!laeuft || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); frageVerlassen(() => { home(); setTimeout(() => { location.href = a.href; }, 120); }); }));
 if (inRunde()) history.replaceState(null, ''); // nach dem Neuladen gibt es keine Runde mehr
 // Rückmeldung ganz zeigen, wenn sie unter dem Knopf oder unter dem Bildschirmrand liegt
-function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) return; new MutationObserver(() => requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
-    const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); if (zuTief > 0) scrollBy(0, Math.min(zuTief, r.top - 10)); })).observe(fb, { childList: true }); }
+function zeigeRueckmeldung(box) { const fb = box.querySelector('#fb'); if (!fb) return; let ab = 0;
+  box.addEventListener('click', e => { if (performance.now() < ab && e.target.closest('#task .actions')) { e.stopPropagation(); e.preventDefault(); } }, true); // Ein Doppelklick überspringt die Rückmeldung nicht
+  new MutationObserver(() => { ab = performance.now() + 500; requestAnimationFrame(() => { if (!fb.isConnected || !fb.firstElementChild) return;
+    const a = box.querySelector('#task .actions'), r = fb.getBoundingClientRect(), zuTief = r.bottom + 10 - (innerHeight - (a ? a.offsetHeight : 0)); const f = document.activeElement, feld = f && f.matches('#task .slot input') ? f.getBoundingClientRect().top - 14 : 1e4; // das Feld zum Verbessern bleibt im Bild
+    if (zuTief > 0) scrollBy(0, Math.max(0, Math.min(zuTief, r.top - 10, feld))); }); }).observe(fb, { childList: true }); }
 // Freischaltung: Themen mit Lernteil brauchen zuerst die Verständnisfragen; sonst ist Stufe 3 erst nach Stufe 2 (mind. 70 %) offen
 const UNLOCK = 70;
 function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
