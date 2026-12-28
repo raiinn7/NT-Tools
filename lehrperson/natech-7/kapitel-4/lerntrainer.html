@@ -19,6 +19,7 @@ button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 1
 .btn{background:var(--brand);color:#fff}
 .btn:hover{filter:brightness(1.1)}
 .btn.light{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+.weiterz{display:flex;gap:8px;flex-wrap:wrap}.cat .weiterz{margin-top:6px}.cat .weiterz .btn{flex:1 1 auto;padding:8px 6px;font-size:14px;white-space:nowrap}.runde header a:not([target]){display:none}
 .btn.ghost{background:rgba(255,255,255,.15);color:#fff}
 .btn:disabled{opacity:.45;cursor:default;filter:none}
 h2{margin:6px 0 4px;font-size:24px}
@@ -291,7 +292,7 @@ function diagramHTML(D) { return `<div class="diagram" id="dia"${D.mh ? ` style=
 // Lange Namen im Beschriftungsfeld an einer sinnvollen Stelle trennen (weicher Trennstrich, nur sichtbar wenn nötig)
 const silben = s => String(s).replace(/([a-zäöüß]{2,})(nerven|system|organ|knöchelchen|sinnes|zellen|strahlen|mark|säule|fasern?|bündel|schnecke|muschel|muskel|bälkchen|gewebe|flüssigkeit|bläschen|flügel|gefässe|plättchen|kolben|brenner|lösung|leitung|regler|papier|trichter|regulierung|zunahme|abnahme)(?=$|[a-zäöüß ])/g, '$1\u00AD$2').replace(/(sinnes)(zellen)/gi, '$1\u00AD$2');
 function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felder werden markiert und müssen verbessert werden
-  return { max: D.parts.filter(p => !p.given).length, render(el, done) {
+  return { max: D.parts.filter(p => !p.given).length, k: mode + (opts.q || '') + D.parts.map(p => p.name + (p.given ? 1 : 0)), render(el, done) {
     const klein = matchMedia('(max-width:640px)').matches; // Handy: Nummern im Bild, Felder darunter
     const parts = D.parts; let sel = null; const val = {}; const okSet = new Set(); const spell = []; let first = null, round = 0;
     const max = parts.filter(p => !p.given).length, base = 'slot' + (opts.wide ? ' wide' : '') + (mode === 'type' ? ' typ' : '');
@@ -334,7 +335,7 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
         if (mode === 'type') { const ph = round >= 4 ? p.name : round >= 2 ? p.name.slice(0, round - 1) + '…' : '';
           s.innerHTML = '<span class="xm">✗</span>' + inputHTML(i, round >= 2 ? '' : ans, ph); s.querySelector('input').oninput = () => { s.classList.remove('no'); const x = s.querySelector('.xm'); if (x) x.remove(); }; }
         else { if (val[i]) { chipOf(val[i]).classList.remove('used'); delete val[i]; } s.innerHTML = '✗'; } });
-      if (first === null) first = pts; fit();
+      if (first === null) { first = pts; werten(first, max); } fit();
       if (wrong) {
         el.querySelector('#fb').innerHTML = `<div class="fb no">${pts} von ${max} richtig.<span class="why">Verbessere die Felder mit dem roten ✗ und prüfe nochmals.${mode === 'type' && round >= 2 ? ' Im Feld siehst du jetzt einen Tipp.' : ''}</span></div>`;
         btn.textContent = 'Nochmals prüfen'; const f = el.querySelector('.slot.no input'); if (f && !klein) f.focus();
@@ -346,49 +347,49 @@ function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felde
   } }; }
 
 function markersHTML(D, cls) { return D.parts.map((p, i) => p.noLoc || p.given ? '' : `<div class="mark ${cls}" data-i="${i}" style="left:${pc((p.q || p.s)[0], D.w)};top:${pc((p.q || p.s)[1], D.h)}"></div>`).join(''); }
-function taskLocate(D, part) { return { max: 1, render(el, done) {
+function taskLocate(D, part) { return { max: 1, k: 'wo ' + D.img + part.name, render(el, done) {
   el.innerHTML = `<div class="q">Wo ist: <span style="color:var(--sel)">${esc(part.name)}</span>?</div><div class="hint">Klicke auf den richtigen Punkt.</div>${diagramHTML(D)}<div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const dia = el.querySelector('#dia'); dia.insertAdjacentHTML('beforeend', markersHTML(D, ''));
-  dia.querySelectorAll('.mark').forEach(m => m.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = D.parts[m.dataset.i] === part;
+  dia.querySelectorAll('.mark').forEach(m => m.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = D.parts[m.dataset.i] === part; werten(ok ? 1 : 0, 1);
     m.classList.add(ok ? 'ok' : 'no'); dia.querySelectorAll('.mark').forEach(x => { x.classList.add('passive'); if (D.parts[x.dataset.i] === part) x.classList.add('ok'); });
     el.querySelector('#fb').innerHTML = ok ? '<div class="fb ok">Richtig!</div>' : `<div class="fb no">Leider falsch.<span class="why">Das war: ${esc(D.parts[m.dataset.i].name)}. Der grüne Punkt zeigt ${esc(part.name)}.</span></div>`;
     const b = el.querySelector('#nx'); b.style.display = ''; b.onclick = () => done(ok ? 1 : 0, 1); b.focus(); }); } }; }
 function taskName(D, part, mode) { // mode 'choose' | 'type'
-  return { max: 1, render(el, done) {
+  return { max: 1, k: mode + D.img + part.name, render(el, done) {
     const others = shuffle([...new Set(D.parts.filter(p => p.name !== part.name).map(p => p.name))]).slice(0, 3);
     el.innerHTML = `<div class="q">Wie heisst der markierte Teil?</div><div class="neben breit">${diagramHTML(D)}${mode === 'choose' ? '<div class="opts" id="opts"></div>' : '<div class="typerow"><input id="inp" autocomplete="off" spellcheck="false" placeholder="Name eintippen …"><button class="btn" id="ok">Prüfen</button></div>'}</div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
     const dia = el.querySelector('#dia'); const i = D.parts.indexOf(part);
     dia.insertAdjacentHTML('beforeend', `<div class="mark target" style="left:${pc((part.q || part.s)[0], D.w)};top:${pc((part.q || part.s)[1], D.h)}"></div>`);
-    const finish = (r, yours) => { const ok = !!r; const spell = r === 'close' ? [spellItem(yours, part.name, part.spellOk || andereWoerter(part.alt, part.name))] : [];
+    const finish = (r, yours) => { const ok = !!r; werten(ok ? 1 : 0, 1); const spell = r === 'close' ? [spellItem(yours, part.name, part.spellOk || andereWoerter(part.alt, part.name))] : [];
       el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : ok ? `<div class="fb ok">Richtig!</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(part.name)}</b></span></div>`;
       const b = el.querySelector('#nx'); b.onclick = () => done(ok ? 1 : 0, 1); gateNext(el, b, spell); };
     if (mode === 'choose') { const o = el.querySelector('#opts'); shuffle([part.name, ...others]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
       b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; o.querySelectorAll('.opt').forEach(x => { if (x.textContent === part.name) x.classList.add('ok'); }); if (n !== part.name) b.classList.add('no'); finish(n === part.name ? 'exact' : false); }; o.appendChild(b); }); }
     else { const inp = el.querySelector('#inp'); const go = () => { if (el.dataset.answered || !inp.value.trim()) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true; finish(check(inp.value, part.name, part.alt), inp.value); };
       el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } } }; }
-function taskMC(q, correct, wrong, opts = {}) { return { max: 1, render(el, done) {
+function taskMC(q, correct, wrong, opts = {}) { return { max: 1, k: q + correct, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.sub ? '<div class="hint">' + opts.sub + '</div>' : ''}<div class="opts" id="opts"></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const o = el.querySelector('#opts'); shuffle([correct, ...wrong.slice(0, 3)]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
-    b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = n === correct; o.querySelectorAll('.opt').forEach(x => { if (x.textContent === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
+    b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = n === correct; werten(ok ? 1 : 0, 1); o.querySelectorAll('.opt').forEach(x => { if (x.textContent === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
       el.querySelector('#fb').innerHTML = ok ? `<div class="fb ok">Richtig!${opts.why ? '<span class="why">' + opts.why + '</span>' : ''}</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(correct)}</b>${opts.why ? '<br>' + opts.why : ''}</span></div>`;
       const nb = el.querySelector('#nx'); nb.style.display = ''; nb.onclick = () => done(ok ? 1 : 0, 1); nb.focus(); }; o.appendChild(b); }); } }; }
-function taskType(q, name, alts, opts = {}) { return { max: 1, render(el, done) {
+function taskType(q, name, alts, opts = {}) { return { max: 1, k: 'typ ' + q + name, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.sub ? '<div class="hint">' + opts.sub + '</div>' : ''}<div class="typerow"><input id="inp" autocomplete="off" spellcheck="false" placeholder="${opts.ph || 'Antwort eintippen …'}"><button class="btn" id="ok">Prüfen</button></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const inp = el.querySelector('#inp'); const go = () => { if (el.dataset.answered || !inp.value.trim()) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true;
-    const r = check(inp.value, name, alts);
+    const r = check(inp.value, name, alts); werten(r ? 1 : 0, 1);
     const spell = r === 'close' ? [spellItem(inp.value, name, andereWoerter(alts, name))] : [];
     el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : r ? `<div class="fb ok">Richtig!${opts.why ? '<span class="why">' + opts.why + '</span>' : ''}</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(name)}</b>${opts.why ? '<br>' + opts.why : ''}</span></div>`;
     const nb = el.querySelector('#nx'); nb.onclick = () => done(r ? 1 : 0, 1); gateNext(el, nb, spell); };
   el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } }; }
-function taskNumber(q, answer, opts = {}) { return { max: 1, render(el, done) {
+function taskNumber(q, answer, opts = {}) { return { max: 1, k: q + (opts.calc || '') + answer, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.calc ? '<div class="calc">' + opts.calc + '</div>' : ''}<div class="typerow"><input id="inp" inputmode="decimal" autocomplete="off" placeholder="Zahl eintippen …" style="max-width:240px"><span style="align-self:center;font-size:19px">${opts.unit || ''}</span><button class="btn" id="ok">Prüfen</button></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
   const inp = el.querySelector('#inp'); const go = () => { const v = parseFloat(inp.value.replace(',', '.').replace(/^[^0-9.\-]+/, '').replace(/[a-zäöüµ°%][^]*$/i, '').replace(/[^0-9.\-]/g, '')); if (el.dataset.answered || isNaN(v)) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true;
-    const ok = Math.abs(v - answer) < (opts.tol || 1e-9);
+    const ok = Math.abs(v - answer) < (opts.tol || 1e-9); werten(ok ? 1 : 0, 1);
     el.querySelector('#fb').innerHTML = ok ? `<div class="fb ok">Richtig!<span class="why">${opts.why || ''}</span></div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${String(answer).replace('.', '.')}${opts.unit ? ' ' + opts.unit : ''}</b><br>${opts.why || ''}</span></div>`;
     const nb = el.querySelector('#nx'); nb.style.display = ''; nb.onclick = () => done(ok ? 1 : 0, 1); nb.focus(); };
   el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } }; }
 function taskOrder(q, steps, fixedFirstLast) { const movable = fixedFirstLast ? steps.slice(1, -1) : steps.slice();
-  return { max: movable.length, render(el, done) { let placed = []; const pool = shuffle(movable);
+  return { max: movable.length, k: q + steps, render(el, done) { let placed = []; const pool = shuffle(movable);
     el.innerHTML = `<div class="q">${q}</div><div class="hint">Klicke die Schritte in der richtigen Reihenfolge an. Klicke rechts einen Schritt, um ihn zurückzulegen.</div><div class="order"><div><h4>Schritte</h4><div id="pool"></div></div><div><h4>Deine Reihenfolge</h4><div id="seq"></div></div></div><div id="fb"></div><div class="actions"><button class="btn" id="chk" disabled>Überprüfen</button></div>`;
     const draw = () => { el.querySelector('#pool').innerHTML = pool.filter(s => !placed.includes(s)).map(s => `<div class="card-s" data-s="${esc(s)}">${esc(s)}</div>`).join('') || '<div class="empty">Alle Schritte eingeordnet.</div>';
       const seq = []; let n = 1; if (fixedFirstLast) seq.push(`<div class="card-s" style="cursor:default;background:#f4f7f6"><span class="num">${n++}</span>${esc(steps[0])}</div>`);
@@ -402,12 +403,12 @@ function taskOrder(q, steps, fixedFirstLast) { const movable = fixedFirstLast ? 
     draw();
     el.querySelector('#chk').onclick = () => { let pts = 0; const cards = el.querySelectorAll('#seq .card-s[data-p]');
       cards.forEach((c, k) => { const ok = placed[k] === movable[k]; if (ok) pts++; c.classList.add(ok ? 'ok' : 'no'); c.onclick = null; });
-      el.querySelector('#fb').innerHTML = `<div class="fb ${pts === movable.length ? 'ok' : 'no'}">${pts} von ${movable.length} an der richtigen Stelle.${pts < movable.length ? '<span class="why"><b>Richtige Reihenfolge:</b><br>' + steps.map((s, i) => (i + 1) + '. ' + esc(s)).join('<br>') + '</span>' : ''}</div>`;
+      werten(pts, movable.length); el.querySelector('#fb').innerHTML = `<div class="fb ${pts === movable.length ? 'ok' : 'no'}">${pts} von ${movable.length} an der richtigen Stelle.${pts < movable.length ? '<span class="why"><b>Richtige Reihenfolge:</b><br>' + steps.map((s, i) => (i + 1) + '. ' + esc(s)).join('<br>') + '</span>' : ''}</div>`;
       const b = el.querySelector('#chk'); b.textContent = 'Weiter →'; b.focus(); b.onclick = () => done(pts, movable.length); }; } }; }
 
 const boardOf = D => ({ w: D.w, h: D.h, sw: D.sw, html: diagramHTML(D), parts: D.parts.map(p => ({ name: p.name, alt: p.alt, given: p.given, sx: p.s[0], sy: p.s[1], q: p.q })) });
 function taskMulti(q, list, opts = {}) { // list: [{name, alt}] – Reihenfolge egal
-  return { max: list.length, render(el, done) {
+  return { max: list.length, k: q + list.map(x => x.name), render(el, done) {
     el.innerHTML = `<div class="q">${q}</div>${opts.sub ? '<div class="hint">' + opts.sub + '</div>' : ''}<div class="multi">${list.map((_, i) => `<input class="mi" data-i="${i}" autocomplete="off" spellcheck="false" placeholder="${i + 1}.">`).join('')}</div><div id="fb"></div><div class="actions"><button class="btn" id="chk">Überprüfen</button></div>`;
     el.querySelector('.mi').focus();
     el.querySelector('#chk').onclick = () => { const used = new Set(); let pts = 0; const spell = [];
@@ -415,10 +416,10 @@ function taskMulti(q, list, opts = {}) { // list: [{name, alt}] – Reihenfolge 
         list.forEach((x, j) => { if (hit >= 0 || used.has(j)) return; const r = check(inp.value, x.name, x.alt); if (r) { hit = j; how = r; } });
         if (hit >= 0) { used.add(hit); pts++; inp.classList.add(how === 'close' ? 'warnb' : 'good'); if (how === 'close') spell.push(spellItem(inp.value, list[hit].name, andereWoerter(list[hit].alt, list[hit].name))); } else inp.classList.add('bad'); });
       const missing = list.filter((_, j) => !used.has(j)).map(x => x.name);
-      el.querySelector('#fb').innerHTML = `<div class="fb ${pts === list.length ? 'ok' : 'no'}">${pts} von ${list.length} richtig.${missing.length ? '<span class="why">Es fehlt: <b>' + missing.map(esc).join(', ') + '</b></span>' : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
+      werten(pts, list.length); el.querySelector('#fb').innerHTML = `<div class="fb ${pts === list.length ? 'ok' : 'no'}">${pts} von ${list.length} richtig.${missing.length ? '<span class="why">Es fehlt: <b>' + missing.map(esc).join(', ') + '</b></span>' : ''}</div>${spell.length ? spellHTML(spell) : ''}`;
       const b = el.querySelector('#chk'); b.textContent = 'Weiter →'; b.focus(); b.onclick = () => done(pts, list.length); gateNext(el, b, spell); }; } }; }
 
-function taskSort(items, q, groups) { return { max: items.length, render(el, done) { let sel = null; const where = {}; const gOf = id => groups.find(g => g.id === id);
+function taskSort(items, q, groups) { return { max: items.length, k: q + items.map(x => x.cap), render(el, done) { let sel = null; const where = {}; const gOf = id => groups.find(g => g.id === id);
   el.innerHTML = `<div class="q">${q}</div><div class="hint">Klicke ein Kärtchen an und dann die passende Spalte (oder ziehe es hinein). Klicke ein eingeordnetes Kärtchen, um es zurückzulegen.</div>
     <div class="sbank" id="bank"></div><div class="sortgrid" style="--n:${groups.length}">${groups.map(b => `<div class="scol" data-b="${b.id}" style="--bc:${b.c}"><div class="shead">${b.n}</div><div class="sdrop"></div></div>`).join('')}</div><div id="fb"></div><div class="actions"><button class="btn" id="chk" disabled>Überprüfen</button></div>`;
   const bank = el.querySelector('#bank');
@@ -433,7 +434,7 @@ function taskSort(items, q, groups) { return { max: items.length, render(el, don
     col.ondrop = e => { e.preventDefault(); col.classList.remove('over'); put(+e.dataTransfer.getData('text/plain'), col); }; });
   el.querySelector('#chk').onclick = () => { el.dataset.checked = 1; let pts = 0; const wrongs = [];
     items.forEach((it, i) => { const c = el.querySelector(`.scard[data-i="${i}"]`); const ok = where[i] === it.g; if (ok) pts++; else wrongs.push(`«${esc(it.cap)}» gehört zu <b>${gOf(it.g).n}</b>`); c.classList.add(ok ? 'ok' : 'no'); });
-    el.querySelector('#fb').innerHTML = `<div class="fb ${pts === items.length ? 'ok' : 'no'}">${pts} von ${items.length} richtig.${wrongs.length ? '<span class="why">' + wrongs.join('<br>') + '</span>' : ''}</div>`;
+    werten(pts, items.length); el.querySelector('#fb').innerHTML = `<div class="fb ${pts === items.length ? 'ok' : 'no'}">${pts} von ${items.length} richtig.${wrongs.length ? '<span class="why">' + wrongs.join('<br>') + '</span>' : ''}</div>`;
     const b = el.querySelector('#chk'); b.textContent = 'Weiter →'; b.focus(); b.onclick = () => done(pts, items.length); }; } }; }
 
 /* ---------- Lernbereich mit Vorlesen (markiert, was gerade gelesen wird) ---------- */
@@ -485,10 +486,10 @@ const QUIZ_PASS = 5; // von 6
 const r1 = x => Math.round(x * 10) / 10;            // auf eine Stelle nach dem Komma
 const de = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 // Aufgabe mit Bild (optional mit Markierung in Prozent der Bildgrösse)
-const picMC = (img, q, correct, wrong, mark, why) => ({ max: 1, render(el, done) { taskMC(q, correct, wrong, why ? { why } : {}).render(el, done);
+const picMC = (img, q, correct, wrong, mark, why) => ({ max: 1, k: img + q + correct, render(el, done) { taskMC(q, correct, wrong, why ? { why } : {}).render(el, done);
   el.querySelector('.q').insertAdjacentHTML('afterend', `<div class="diagram" style="max-width:${mark ? 430 : 520}px;margin:8px auto"><img src="${IMG[img]}" alt="">${mark ? `<div class="mark target" style="left:${mark[0]}%;top:${mark[1]}%"></div>` : ''}</div>`); } });
 // Aufgabe mit Bild und Zahl als Antwort
-const picNum = (img, q, a, opts) => ({ max: 1, render(el, done) { taskNumber(q, a, opts).render(el, done);
+const picNum = (img, q, a, opts) => ({ max: 1, k: img + q + a, render(el, done) { taskNumber(q, a, opts).render(el, done);
   el.querySelector('.q').insertAdjacentHTML('afterend', `<div class="diagram" style="max-width:520px;margin:8px auto"><img src="${IMG[img]}" alt=""></div>`); } });
 // Listen mit Kennwort für den Aufgabenpool: Frage [q, richtig, falsch, warum, Kennwort], richtig/falsch [Satz, stimmt, warum, Kennwort]
 // Fragen mit gleichem Inhalt bekommen das gleiche Kennwort: Sie kommen nie in derselben Runde vor
@@ -510,10 +511,10 @@ const PARC = [null, ['be', 'Weil man beim Runterfahren immer schneller wird.', '
 const PARC_M = [null, 10.4, 22.1, 32.9, 42.1, 52.1, 63.3, 74.6, 87.5].map(x => x && [x, 94.2]);
 const parcBild = (el, i) => el.querySelector('.q').insertAdjacentHTML('afterend', `<div class="diagram" style="max-width:760px;margin:8px auto"><img src="${IMG.parcours}" alt=""><div class="mark target" style="left:${PARC_M[i][0]}%;top:${PARC_M[i][1]}%"></div></div>`);
 const parcFrage = i => `Veloparcours, <b>Abschnitt ${i}</b>: ${PARC[i][2]} Welche Bewegung ist das?`;
-const parcQ = i => ({ max: 1, render(el, done) { taskMC(parcFrage(i), BWX[PARC[i][0]], BW.filter(x => x !== BWX[PARC[i][0]]).concat(['Stillstand']), { why: PARC[i][1] }).render(el, done); parcBild(el, i); } });
+const parcQ = i => ({ max: 1, k: 'parc' + i, render(el, done) { taskMC(parcFrage(i), BWX[PARC[i][0]], BW.filter(x => x !== BWX[PARC[i][0]]).concat(['Stillstand']), { why: PARC[i][1] }).render(el, done); parcBild(el, i); } });
 const BW_ALT = { gl: ['gleichförmig', 'gleichförmige'], be: ['beschleunigt', 'beschleunigte', 'Beschleunigung'], ve: ['verzögert', 'verzögerte', 'Verzögerung'] };
 const bwType = (q, k, why) => taskType(q, BWX[k], BW_ALT[k], { why });
-const parcType = i => ({ max: 1, render(el, done) { bwType(parcFrage(i), PARC[i][0], PARC[i][1]).render(el, done); parcBild(el, i); } });
+const parcType = i => ({ max: 1, k: 'parcT' + i, render(el, done) { bwType(parcFrage(i), PARC[i][0], PARC[i][1]).render(el, done); parcBild(el, i); } });
 const BLUE = [['auf der geraden, ebenen Strecke', 'gl'], ['in den Schrauben', 'gl'], ['beim Start', 'be'], ['bei den Abfahrten', 'be'], [', wenn er aus dem Looping kommt', 'be'], ['bei den Bremsstellen', 've'], ['bei den Auffahrten', 've'], ['bei der Schlussbremsung', 've']];
 const ART_RF = [
   ['Man spricht von einer Bewegung, wenn ein Objekt im Verlauf der Zeit seinen Ort ändert.', true],
@@ -738,7 +739,7 @@ const DEUTEN = [
   ['dg_ve_s', 'Wie sieht die gleiche Bewegung im Zeit-Geschwindigkeits-Diagramm aus?', 'wie eine abfallende Gerade', ['wie eine horizontale Gerade', 'wie eine ansteigende Gerade', 'wie eine immer steilere Kurve'], 'Die Bewegung ist verzögert: Die Geschwindigkeit nimmt ab.'] ];
 const deuten = ([img, q, r, f, why]) => picMC(img, q, r, f, null, why);
 const deutenPool = () => mitTag(DEUTEN, x => x[0] + x[1], deuten);
-const dgType = ([img, k, typ]) => ({ max: 1, render(el, done) { bwType(`Welche Bewegung zeigt dieses ${DGN[typ]}? Schreibe den Namen auf.`, k).render(el, done);
+const dgType = ([img, k, typ]) => ({ max: 1, k: 'dg' + img + k, render(el, done) { bwType(`Welche Bewegung zeigt dieses ${DGN[typ]}? Schreibe den Namen auf.`, k).render(el, done);
   el.querySelector('.q').insertAdjacentHTML('afterend', `<div class="diagram" style="max-width:520px;margin:8px auto"><img src="${IMG[img]}" alt=""></div>`); } });
 paar('fgls', DG_RF[0]); paar('fglv', DG_RF[2]); paar('fbev', DG_RF[4]); paar('fves', DG_RF[5]); paar('fvev', DG_RF[6]);
 paar('steht', DG_MC[0], DG_RF[3]); paar('steil', DG_MC[1], DG_RF[1]); paar('achsen', DG_MC[3], DG_RF[7]); paar('v5', DG_MC[5], DG_RF[9]);
@@ -807,8 +808,8 @@ QUIZ.beschl = () => [mcx(ACC_MC[0]), mcx(ACC_MC[1]), mcx(ACC_MC[2]), mcx(ACC_MC[
 // Aufgaben mit gleichem Kennwort kommen in einer Runde nur einmal vor (z. B. nicht zweimal nach dem gleichen Organ fragen).
 const RUNDE = 10;
 const mitTag = (list, tag, fn) => list.map(x => [tag(x), () => fn(x)]);
-function zieheAufgaben(cid, li) { const lvl = CATS.find(c => c.id === cid).levels[li]; if (lvl.make) return lvl.make();
-  const key = cid + li + '_seen', gr = lvl.pool(); let seen = new Set(store.get()[key] || []); const tags = new Set(), used = new Set(), out = gr.map(() => []);
+function zieheAufgaben(cid, li, gesehen, schon) { const lvl = CATS.find(c => c.id === cid).levels[li]; if (lvl.make) return lvl.make();
+  const key = cid + li + '_seen', gr = lvl.pool(); const seen = new Set(gesehen); const tags = new Set(), used = new Set(), out = gr.map(() => []);
   const nimm = (g, n, streng) => { const ids = gr[g][1].map((_, i) => i).filter(i => !used.has(g + ':' + i));
     const folge = [...shuffle(ids.filter(i => !seen.has(g + ':' + i))), ...shuffle(ids.filter(i => seen.has(g + ':' + i)))];
     for (const i of folge) { if (n <= 0) break; const [tag, fn] = gr[g][1][i]; if (streng && tags.has(tag)) continue; tags.add(tag); used.add(g + ':' + i); out[g].push([g + ':' + i, fn]); n--; } return n; };
@@ -816,6 +817,7 @@ function zieheAufgaben(cid, li) { const lvl = CATS.find(c => c.id === cid).level
   // Als gesehen gilt eine Aufgabe erst, wenn sie erscheint. Sind alle einer Gruppe gesehen, beginnt sie neu; nur die Aufgaben dieser Runde bleiben vorgemerkt.
   const gezeigt = new Set(); const zeigen = id => { gezeigt.add(id); const s = new Set([...(store.get()[key] || []), id]); const g = id.split(':')[0], alle = gr[g][1].map((_, i) => g + ':' + i);
     if (alle.every(x => s.has(x))) alle.forEach(x => { if (!gezeigt.has(x)) s.delete(x); }); store.put(key, [...s]); };
+  out.flat().slice(0, schon).forEach(([id]) => gezeigt.add(id)); // Fortsetzung: schon gezeigte Aufgaben dieser Runde
   return out.flat().map(([id, fn]) => Object.assign(fn(), { zeigen: () => zeigen(id) })); }
 
 /* ---------- Kategorien ---------- */
@@ -857,7 +859,7 @@ function pickMix(groups, k) { const g = groups.map(x => shuffle(x)).filter(x => 
   while (out.length < k && g.some(x => x.length)) { const grp = g[i % g.length]; if (grp.length) out.push(grp.shift()); i++; } return out; }
 function analysisTasks(sel) { const cats = CATS.filter(c => !sel || sel.includes(c.id)); const k = perTopic(cats.length);
   return shuffle(cats.flatMap(c => c.an(k).map(t => ({ cid: c.id, t })))); }
-function analysisSetup() { homeBtn.style.display = ''; stopReading(); const st = store.get(); const prev = st.an_sel || CATS.map(c => c.id);
+function analysisSetup(neu) { homeBtn.style.display = ''; stopReading(); const st = store.get(); const prev = st.an_sel || CATS.map(c => c.id);
   app.innerHTML = `<div class="panel"><h2>🎯 Standortbestimmung</h2><p class="lead">Wähle die Themen aus, die ihr im Unterricht schon behandelt habt.</p>
     <div class="ansel">${CATS.map(c => `<label class="anopt"><input type="checkbox" value="${c.id}" ${prev.includes(c.id) ? 'checked' : ''}><span>${c.icon} ${c.title}</span></label>`).join('')}</div>
     <div class="actions" style="justify-content:flex-start;margin-top:0"><button class="btn light" id="all">Alle wählen</button><button class="btn light" id="none">Keine</button></div>
@@ -866,14 +868,14 @@ function analysisSetup() { homeBtn.style.display = ''; stopReading(); const st =
   const upd = () => { const n = boxes.filter(b => b.checked).length; $('#go').disabled = !n; $('#anh').textContent = n ? `${n} ${n === 1 ? 'Thema' : 'Themen'} · ${n * perTopic(n)} Aufgaben (${perTopic(n)} pro Thema)` : 'Wähle mindestens ein Thema.'; };
   boxes.forEach(b => b.onchange = upd); upd();
   $('#all').onclick = () => { boxes.forEach(b => b.checked = true); upd(); }; $('#none').onclick = () => { boxes.forEach(b => b.checked = false); upd(); };
-  $('#hm').onclick = home; $('#go').onclick = () => { const sel = boxes.filter(b => b.checked).map(b => b.value); store.put('an_sel', sel); runAnalysis(sel); }; window.scrollTo(0, 0); }
+  $('#hm').onclick = home; $('#go').onclick = () => { const sel = boxes.filter(b => b.checked).map(b => b.value); store.put('an_sel', sel); const x = pruefeRunde('analysis'); runAnalysis(sel, neu || !x || !x.r.per.length); }; window.scrollTo(0, 0); }
 
 
 
 /* ---------- Stufe 4: Erklären (Selbstkontrolle mit Musterlösung) ---------- */
 const nx = s => String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 function taskExplain(x) { const need = x.need || x.p.length;
-  return { max: need, render(el, done) {
+  return { max: need, k: x.q, render(el, done) {
     el.innerHTML = `<div class="q">${x.q}</div><div class="hint">Erkläre in eigenen Worten und ganzen Sätzen. Danach siehst du eine Musterlösung und kontrollierst dich selbst.</div>
       <textarea id="ta" class="expl" rows="5" placeholder="Deine Erklärung …"></textarea><div id="fb"></div><div class="actions"><button class="btn" id="chk" disabled>Fertig – Lösung anzeigen</button></div>`;
     const ta = el.querySelector('#ta'), b = el.querySelector('#chk'); setTimeout(() => ta.focus(), 50);
@@ -884,8 +886,9 @@ function taskExplain(x) { const need = x.need || x.p.length;
         <div class="kp"><b>Das gehört in eine gute Erklärung${need < x.p.length ? ` (mindestens ${need} Punkte)` : ''}:</b>
         ${x.p.map((pt, i) => `<label><input type="checkbox" data-i="${i}" ${hit[i] ? 'checked' : ''}><span>${esc(pt.t)}${hit[i] ? ' <span class="found">🔎 in deinem Text gefunden</span>' : ''}</span></label>`).join('')}
         <p class="hint" style="margin:6px 0 0">Vergleiche ehrlich: Kreuze auch an, was du mit anderen Worten richtig erklärt hast. Nimm ein Kreuz weg, wenn dieser Punkt in deinem Text nicht stimmt.</p></div>`;
+      const punkte = () => Math.min(el.querySelectorAll('.kp input:checked').length, need), zaehle = () => werten(punkte(), need); zaehle(); el.querySelectorAll('.kp input').forEach(c => c.onchange = zaehle);
       el.querySelector('.kp').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); b.click(); } };
-      b.textContent = 'Weiter →'; b.focus(); b.onclick = () => { const n = el.querySelectorAll('.kp input:checked').length; done(Math.min(n, need), need); }; };
+      b.textContent = 'Weiter →'; b.focus(); b.onclick = () => done(punkte(), need); };
   } }; }
 
 const P = (t, ...k) => ({ t, k });
@@ -942,25 +945,27 @@ CATS.forEach(c => c.levels.push({ t: 'Erklären', d: 'In eigenen Worten erkläre
 function learn(cid) { const cat = CATS.find(c => c.id === cid); homeBtn.style.display = ''; stopReading(); const passed = store.get()[cid + '_quiz'];
   app.innerHTML = `<div class="panel learnp">${canSpeak ? '<div class="readall"><button class="say big" id="all" data-lbl="▶ Alles vorlesen">▶ Alles vorlesen</button><span class="hint" style="margin:0">Das Wort, das gerade vorgelesen wird, ist gelb markiert.</span></div>' : '<p class="hint">Vorlesen funktioniert in diesem Browser leider nicht.</p>'}${LEARN[cid]()}
     <div class="quizbox">${passed ? '✅ Du hast die Verständnisfragen schon geschafft. Du kannst üben oder die Fragen nochmals machen.' : '🔒 Bevor du üben kannst, beantwortest du <b>6 Verständnisfragen</b>. Du brauchst mindestens 5 richtige Antworten.'}</div>
-    <div class="actions"><button class="btn light" id="hm">Zur Übersicht</button>${passed ? '<button class="btn light" id="qz">Verständnisfragen nochmals</button><button class="btn" id="go">Üben: Stufe 1 →</button>' : '<button class="btn" id="qz">Verständnisfragen starten →</button>'}</div></div>`;
+    <div class="actions"><button class="btn light" id="hm">Zur Übersicht</button>${passed ? (weiterHTML(cid + '_quiz') || '<button class="btn light" id="qz">Verständnisfragen nochmals</button>') + '<button class="btn" id="go">Üben: Stufe 1 →</button>' : weiterHTML(cid + '_quiz') || '<button class="btn" id="qz">Verständnisfragen starten →</button>'}</div></div>`;
   app.querySelectorAll('.lsec .say').forEach(b => b.onclick = () => readChunks([...b.closest('.lsec').querySelectorAll('.chunk')], b));
   const all = $('#all'); if (all) all.onclick = () => readChunks([...app.querySelectorAll('.chunk')], all);
-  $('#hm').onclick = () => { stopReading(); home(); }; $('#qz').onclick = () => { stopReading(); runQuiz(cid); }; if ($('#go')) $('#go').onclick = () => { stopReading(); start(cid, 0); }; window.scrollTo(0, 0); }
+  $('#hm').onclick = () => { stopReading(); home(); }; weiterKlick(); if ($('#qz')) $('#qz').onclick = () => { stopReading(); runQuiz(cid); }; if ($('#go')) $('#go').onclick = () => { stopReading(); start(cid, 0); }; window.scrollTo(0, 0); }
 let sperreT = 0; const sperre = () => { app.style.pointerEvents = 'none'; clearTimeout(sperreT); sperreT = setTimeout(() => { app.style.pointerEvents = ''; }, 450); }; // kurze Pause nach dem Wechsel: Ein Doppelklick beantwortet nichts
-function runTasks(tasks, head, onEnd) { let k = 0, pts = 0; const per = [];
-  const next = () => { sperre(); if (k >= tasks.length) return rundeEnde(), onEnd(pts, tasks.reduce((s, t) => s + t.max, 0), per); const box = document.createElement('div'); box.className = 'panel';
+function runTasks(rid, neu, e, head, onEnd) { runde = oeffneRunde(rid, neu, e); const { tasks, r: { per } } = runde; let k = per.length;
+  const next = () => { sperre(); if (k >= tasks.length) { if (sicher()) weg(runde.key); else if (runde.voll) return home(); /* in einem anderen Tab schon abgeschlossen */ rundeEnde(); return onEnd(per.reduce((s, x) => s + x[0], 0), tasks.reduce((s, t) => s + t.max, 0), per, tasks); } const box = document.createElement('div'); box.className = 'panel';
     box.innerHTML = `<div class="top"><span class="info">${head}</span><div class="bar"><div style="width:${k / tasks.length * 100}%"></div></div><span class="info">Aufgabe ${k + 1} / ${tasks.length}</span></div><div id="task"></div>`;
-    app.innerHTML = ''; app.appendChild(box); window.scrollTo(0, 0);
-    tasks[k].render(box.querySelector('#task'), (p, m) => { per.push([p, m]); pts += p; k++; next(); }); zeigeRueckmeldung(box); };
+    app.innerHTML = ''; app.appendChild(box); window.scrollTo(0, 0); const t = tasks[k]; if (t.zeigen) t.zeigen();
+    werten = (p, m) => { const q = box.querySelector('.q'), calc = box.querySelector('.calc');
+      per[k] = p < m ? [p, m, (q ? q.innerText.replace(/\s+/g, ' ').trim() : 'Aufgabe') + (calc ? ' ' + calc.innerText : '')] : [p, m]; sichern(); };
+    t.render(box.querySelector('#task'), (p, m) => { if (!per[k]) werten(p, m); k++; next(); }); zeigeRueckmeldung(box); };
   homeBtn.style.display = ''; rundeStart(); next(); }
-function runQuiz(cid) { const cat = CATS.find(c => c.id === cid);
-  runTasks(shuffle(QUIZ[cid]()), `${cat.icon} ${cat.title} · Verständnisfragen`, (pts, total) => { const ok = pts >= QUIZ_PASS; if (ok) store.put(cid + '_quiz', 1);
+function runQuiz(cid, neu) { const cat = CATS.find(c => c.id === cid);
+  runTasks(cid + '_quiz', neu, null, `${cat.icon} ${cat.title} · Verständnisfragen`, (pts, total) => { const ok = pts >= QUIZ_PASS; if (ok) store.put(cid + '_quiz', 1);
     app.innerHTML = `<div class="panel result"><div class="info">${cat.icon} ${cat.title} · Verständnisfragen</div><div class="big">${pts} / ${total}</div>
       <p style="font-size:20px;font-weight:600">${ok ? '🔓 Geschafft! Jetzt kannst du die Stufen üben.' : 'Noch nicht ganz. Du brauchst mindestens ' + QUIZ_PASS + ' richtige Antworten.<br><span style="font-weight:400">Lies den Lernteil nochmals durch und versuche es dann wieder.</span>'}</p>
       <div class="actions" style="justify-content:center">${ok ? '<button class="btn light" id="hm">Zur Übersicht</button><button class="btn" id="go">Stufe 1 starten →</button>' : '<button class="btn light" id="ln">📖 Zurück zum Lernen</button><button class="btn" id="qz">Nochmals versuchen</button>'}</div></div>`;
     if (ok) { $('#hm').onclick = home; $('#go').onclick = () => start(cid, 0); } else { $('#ln').onclick = () => learn(cid); $('#qz').onclick = () => runQuiz(cid); } }); }
-function runAnalysis(sel) { const T = analysisTasks(sel);
-  runTasks(T.map(x => x.t), '🎯 Standortbestimmung', (pts, total, per) => { const res = {};
+function runAnalysis(sel, neu) {
+  runTasks('analysis', neu, sel, '🎯 Standortbestimmung', (pts, total, per, T) => { sel = CATS.map(c => c.id).filter(id => T.some(x => x.cid === id)); const res = {};
     T.forEach((x, i) => { res[x.cid] = res[x.cid] || [0, 0]; res[x.cid][0] += per[i][0]; res[x.cid][1] += per[i][1]; });
     const pct = {}; Object.keys(res).forEach(c => pct[c] = Math.round(res[c][0] / res[c][1] * 100));
     const sorted = Object.keys(pct).sort((a, b) => pct[a] - pct[b]);
@@ -1000,19 +1005,41 @@ const app = $('#app'); const homeBtn = $('#homeBtn');
 let laeuft = false, stillZurueck = false, bilanz = null; // bilanz: offener Endbildschirm, solange man dort eine Aufgabe verbessert
 const inRunde = () => !!(history.state && history.state.runde);
 const merken = () => { if (!inRunde()) try { history.pushState({ runde: 1 }, ''); } catch (e) {} }; // zusätzlicher Schritt im Verlauf, den die Zurück-Taste verbraucht
-const abbauen = () => { if (inRunde()) { stillZurueck = true; history.back(); setTimeout(() => { stillZurueck = false; }, 400); } };
+const abbauen = () => { if (inRunde() && !stillZurueck) { stillZurueck = true; history.back(); setTimeout(() => { stillZurueck = false; }, 400); } };
+/* ---------- Zwischenstand: angefangene Runden ---------- */
+const zufall = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mitStart = (s, fn) => { const alt = Math.random; Math.random = zufall(s); try { return fn(); } finally { Math.random = alt; } };
+const abdruck = T => { let h = 2166136261; for (const c of T.map(x => (x.cid || '') + norm(String(x.k).replace(/<[^>]*>/g, '')) + x.max).join('|')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const zieheRunde = (rid, e, n) => rid === 'analysis' ? analysisTasks(e).map(x => Object.assign(x.t, { cid: x.cid })) : rid.endsWith('_quiz') ? shuffle(QUIZ[rid.slice(0, -5)]()) : zieheAufgaben(rid.slice(0, -1), +rid.slice(-1), e, n);
+let runde = null, werten = () => {};
+const rKey = rid => LSKEY + '_runde_' + rid, roh = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }, weg = key => { try { localStorage.removeItem(key); } catch (e) {} };
+const schreibe = (key, r) => { const s = JSON.stringify(r); try { localStorage.setItem(key, s); if (localStorage.getItem(key) === s) return true; } catch (e) {} weg(key); return false; };
+function pruefeRunde(rid) { const r = roh(rKey(rid)); if (!r) return null;
+  try { const tasks = mitStart(r.s, () => zieheRunde(rid, r.e, r.per.length));
+    if (r.v === 1 && r.id && r.h === abdruck(tasks) && r.per.length <= tasks.length && r.per.every((x, i) => x[1] === tasks[i].max && Number.isInteger(x[0]) && x[0] >= 0 && x[0] <= x[1])) return { r, tasks };
+  } catch (e) {} weg(rKey(rid)); return null; }
+function oeffneRunde(rid, neu, e) { let x = neu ? null : pruefeRunde(rid);
+  if (!x) { const r = { v: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2), s: Math.floor(Math.random() * 4294967296), e, per: [] }; const tasks = mitStart(r.s, () => zieheRunde(rid, e, 0)); r.h = abdruck(tasks); x = { r, tasks }; }
+  return Object.assign(x, { key: rKey(rid), n: x.r.per.length, fest: schreibe(rKey(rid), x.r) }); }
+const abgleich = () => { if (!runde.fest) return 'weg'; const d = roh(runde.key); if (!d || d.id !== runde.r.id) { runde.fest = false; return 'weg'; } return d.per.length > runde.n ? 'voraus' : 'gleich'; };
+const sicher = () => !!runde && abgleich() !== 'weg';
+const sichern = () => { const a = abgleich(); if (a === 'voraus') return home(); if (a === 'gleich') { runde.fest = schreibe(runde.key, runde.r); runde.n = runde.r.per.length; runde.voll = runde.fest && runde.n === runde.tasks.length; } };
+const weiterHTML = rid => { const x = pruefeRunde(rid), n = x ? x.r.per.length : 0; return n ? '<div class="weiterz"><button class="btn" data-weiter="' + rid + '">' + (n < x.tasks.length ? 'Weiter bei Frage ' + (n + 1) : 'Zum Ergebnis') + '</button><button class="btn light" data-neu="' + rid + '">Neu starten</button></div>' : ''; };
+const oeffne = (rid, neu) => { stopReading(); if (rid === 'analysis') return neu ? analysisSetup(true) : runAnalysis(); if (rid.endsWith('_quiz')) return runQuiz(rid.slice(0, -5), neu); start(rid.slice(0, -1), +rid.slice(-1), neu); };
+const weiterKlick = () => app.querySelectorAll('[data-weiter],[data-neu]').forEach(b => b.onclick = () => oeffne(b.dataset.weiter || b.dataset.neu, !!b.dataset.neu));
+addEventListener('storage', e => { if (runde) { if (e.key === runde.key && abgleich() === 'voraus') home(); } else if (homeBtn.style.display === 'none' && String(e.key).startsWith(LSKEY)) { const y = scrollY; home(); scrollTo(0, y); } });
+addEventListener('pageshow', e => { if (e.persisted && runde && abgleich() === 'voraus') home(); });
 function rundeStart() { laeuft = true; bilanz = null; document.body.classList.add('runde'); merken(); }
-function rundeEnde() { laeuft = false; bilanz = null; document.body.classList.remove('runde'); }
+function rundeEnde() { laeuft = false; bilanz = null; runde = null; werten = () => {}; document.body.classList.remove('runde'); }
 function frageVerlassen(ja) { if (document.querySelector('dialog.frage')) return; const d = document.createElement('dialog'); d.className = 'frage'; d.setAttribute('aria-labelledby', 'frageT');
   d.innerHTML = '<h2 id="frageT">Runde wirklich verlassen?</h2><p>Deine Antworten aus dieser Runde gehen verloren.</p><div><button class="btn light" id="weg">Verlassen</button><button class="btn" id="bleib" autofocus>Bleiben</button></div>';
   const zu = () => { d.close(); d.remove(); }, bleiben = () => { zu(); merken(); };
   d.querySelector('#bleib').onclick = bleiben; d.oncancel = e => { e.preventDefault(); bleiben(); }; d.querySelector('#weg').onclick = () => { zu(); ja(); };
   document.body.appendChild(d); d.showModal(); }
 addEventListener('popstate', () => { if (stillZurueck) { stillZurueck = false; if (laeuft) merken(); return; } if (inRunde()) return;
-  if (laeuft) return frageVerlassen(home); if (bilanz) { const b = bilanz; merken(); return b(); } home(); });
+  if (laeuft) return sicher() ? home() : frageVerlassen(home); if (bilanz) { const b = bilanz; merken(); return b(); } home(); });
 addEventListener('beforeunload', e => { if (laeuft && document.querySelector('dialog.frage')) { e.preventDefault(); e.returnValue = ''; } }); // nochmals «Zurück», während die Frage offen ist
-homeBtn.onclick = () => laeuft ? frageVerlassen(home) : home();
-document.querySelectorAll('header a:not([target])').forEach(a => a.addEventListener('click', e => { if (!laeuft || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); frageVerlassen(() => { home(); setTimeout(() => { location.href = a.href; }, 120); }); }));
+homeBtn.onclick = () => laeuft && !sicher() ? frageVerlassen(home) : home();
 if (inRunde()) history.replaceState(null, ''); // nach dem Neuladen gibt es keine Runde mehr
 history.scrollRestoration = 'manual'; // «Zurück» mit Rückfrage soll nicht an den Seitenanfang springen
 // Rückmeldung ganz zeigen, wenn sie unter dem Knopf oder unter dem Bildschirmrand liegt
@@ -1033,26 +1060,20 @@ function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
   if (li === 2) { const a = st[cid + '0'] || 0, b = st[cid + '1'] || 0; if (!((a >= 90 && b >= UNLOCK) || (b >= 90 && a >= UNLOCK))) return 'Schalte frei: Stufe 1 oder 2 mit ★★★ (mind. 90 %) und die andere mit mind. 70 % (★★)'; }
   if (li === 3 && (st[cid + '2'] || 0) < UNLOCK) return 'Schalte frei: Stufe 3 mit mind. 70 % (★★)';
   return ''; }
-function home() { sperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
+let kopfT = 0; const kopfSperre = () => { const h = document.querySelector('header'); h.style.pointerEvents = 'none'; clearTimeout(kopfT); kopfT = setTimeout(() => { h.style.pointerEvents = ''; }, 600); }; // Doppelklick auf «Übersicht» trifft nicht «Alle Themen»
+function home() { sperre(); kopfSperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
   const lsBtn = `<button class="btn light" id="ls">📄 Mein Lernstand</button>`;
-  const banner = an ? `<div class="anbanner"><div><b>🎯 Deine Standortbestimmung vom ${an.date}</b><br>${an.rec.length ? 'Vorschlag: Beginne mit ' + an.rec.map(id => '<b>' + CATS.find(c => c.id === id).title + '</b>').join(', ') + '. Diese Themen sind unten mit ⭐ markiert.' : 'Du warst überall sehr gut – super!'}</div><div class="anbtns"><button class="btn light" id="an">Nochmals testen</button>${lsBtn}</div></div>`
-    : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst je nach Anzahl Themen 10 bis 40 Aufgaben. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns"><button class="btn" id="an">Standortbestimmung starten →</button>${lsBtn}</div></div>`;
-  app.innerHTML = `<h2>Was möchtest du üben?</h2><p class="lead">Wähle ein Thema und eine Stufe. Beginne mit Stufe 1 und arbeite dich bis Stufe 3 hoch – dann kannst du alles auswendig. In Stufe 4 erklärst du alles in eigenen Worten.<br>In Stufe 1 bis 3 hat jede Runde <b>10 Aufgaben</b>. Es kommen jedes Mal andere: Mach eine Stufe also ruhig mehrmals.</p>${banner}<div class="grid">${CATS.map(c => `<div class="cat ${rec.includes(c.id) ? 'rec' : ''}">${rec.includes(c.id) ? '<div class="recbadge">⭐ Hier anfangen</div>' : ''}<div class="ic">${c.icon}</div><h3>${c.title}</h3><p>${c.desc}</p>${c.learn ? `<button class="lv learn" data-learn="${c.id}"><span class="n">📖</span><span class="t">Lernen${st[c.id + '_quiz'] ? ' ✅' : ''}<small>${st[c.id + '_quiz'] ? 'Verständnisfragen geschafft' : 'Zuerst lesen, dann Verständnisfragen'}</small></span></button>` : ''}${c.levels.map((l, i) => { const lk = lockInfo(c.id, i, st);
-      return `<button class="lv ${lk ? 'locked' : ''}" data-c="${c.id}" data-l="${i}" ${lk ? 'data-lock="1"' : ''}><span class="n">${lk ? '🔒' : i + 1}</span><span class="t">${l.t}<small>${lk || l.d}</small></span>${lk ? '' : starHTML(starsFor(st[c.id + i] || 0))}</button>`; }).join('')}</div>`).join('')}</div>
+  const banner = an ? `<div class="anbanner"><div><b>🎯 Deine Standortbestimmung vom ${an.date}</b><br>${an.rec.length ? 'Vorschlag: Beginne mit ' + an.rec.map(id => '<b>' + CATS.find(c => c.id === id).title + '</b>').join(', ') + '. Diese Themen sind unten mit ⭐ markiert.' : 'Du warst überall sehr gut – super!'}</div><div class="anbtns">${weiterHTML('analysis') || '<button class="btn light" id="an">Nochmals testen</button>'}${lsBtn}</div></div>`
+    : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst je nach Anzahl Themen 10 bis 40 Aufgaben. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns">${weiterHTML('analysis') || '<button class="btn" id="an">Standortbestimmung starten →</button>'}${lsBtn}</div></div>`;
+  app.innerHTML = `<h2>Was möchtest du üben?</h2><p class="lead">Wähle ein Thema und eine Stufe. Beginne mit Stufe 1 und arbeite dich bis Stufe 3 hoch – dann kannst du alles auswendig. In Stufe 4 erklärst du alles in eigenen Worten.<br>In Stufe 1 bis 3 hat jede Runde <b>10 Aufgaben</b>. Es kommen jedes Mal andere: Mach eine Stufe also ruhig mehrmals.</p>${banner}<div class="grid">${CATS.map(c => `<div class="cat ${rec.includes(c.id) ? 'rec' : ''}">${rec.includes(c.id) ? '<div class="recbadge">⭐ Hier anfangen</div>' : ''}<div class="ic">${c.icon}</div><h3>${c.title}</h3><p>${c.desc}</p>${c.learn ? `<button class="lv learn" data-learn="${c.id}"><span class="n">📖</span><span class="t">Lernen${st[c.id + '_quiz'] ? ' ✅' : ''}<small>${st[c.id + '_quiz'] ? 'Verständnisfragen geschafft' : 'Zuerst lesen, dann Verständnisfragen'}</small></span></button>${weiterHTML(c.id + '_quiz')}` : ''}${c.levels.map((l, i) => { const lk = lockInfo(c.id, i, st);
+      return `<button class="lv ${lk ? 'locked' : ''}" data-c="${c.id}" data-l="${i}" ${lk ? 'data-lock="1"' : ''}><span class="n">${lk ? '🔒' : i + 1}</span><span class="t">${l.t}<small>${lk || l.d}</small></span>${lk ? '' : starHTML(starsFor(st[c.id + i] || 0))}</button>${lk ? '' : weiterHTML(c.id + i)}`; }).join('')}</div>`).join('')}</div>
     <div class="legend"><span>★★★ ab 90 %</span><span>★★ ab 70 %</span><span>★ ab 50 %</span><span>🔒 noch gesperrt</span><span>Dein Fortschritt wird auf diesem Laptop gespeichert.</span></div>`;
-  $('#an').onclick = analysisSetup; $('#ls').onclick = lernstand;
-  app.querySelectorAll('.lv').forEach(b => b.onclick = () => { if (b.dataset.learn) return learn(b.dataset.learn); if (b.dataset.lock) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; } start(b.dataset.c, +b.dataset.l); }); window.scrollTo(0, 0); }
-function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = cat.levels[li]; const tasks = zieheAufgaben(cid, li); let k = 0, pts = 0, max = 0;
-  homeBtn.style.display = ''; const total = tasks.reduce((s, t) => s + t.max, 0); const wrong = [];
+  if ($('#an')) $('#an').onclick = () => analysisSetup(); $('#ls').onclick = lernstand;
+  weiterKlick(); app.querySelectorAll('.lv').forEach(b => b.onclick = () => { if (b.dataset.learn) return learn(b.dataset.learn); if (b.dataset.lock) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; } start(b.dataset.c, +b.dataset.l); }); window.scrollTo(0, 0); }
+function start(cid, li, neu) { const cat = CATS.find(c => c.id === cid); const lvl = cat.levels[li]; let pts = 0, total = 0, anzahl = 0, wrong = [];
   const head = `${cat.icon} ${cat.title} · Stufe ${li + 1}`;
-  const next = () => { sperre(); if (k >= tasks.length) return rundeEnde(), finish(); const box = document.createElement('div'); box.className = 'panel';
-    box.innerHTML = `<div class="top"><span class="info">${head}</span><div class="bar"><div style="width:${k / tasks.length * 100}%"></div></div><span class="info">Aufgabe ${k + 1} / ${tasks.length}</span></div><div id="task"></div>`;
-    app.innerHTML = ''; app.appendChild(box); window.scrollTo(0, 0); const t = tasks[k]; if (t.zeigen) t.zeigen();
-    t.render(box.querySelector('#task'), (p, m) => { if (p < m) { const q = box.querySelector('.q'); const calc = box.querySelector('.calc');
-        wrong.push({ task: t, label: (q ? q.innerText.replace(/\s+/g, ' ').trim() : 'Aufgabe') + (calc ? ' ' + calc.innerText : ''), nr: k + 1, pts: p, max: m, fixed: false }); }
-      pts += p; max += m; k++; next(); }); zeigeRueckmeldung(box); };
   const p = () => Math.round(pts / total * 100); const lockedBefore = cat.levels.map((_, k) => !!lockInfo(cid, k, store.get())); const newlyOpen = () => lockedBefore.findIndex((l, k) => l && !lockInfo(cid, k, store.get()));
-  const finish = () => { store.set(cid + li, p()); const st = store.get(); store.put(cid + li + '_n', (st[cid + li + '_n'] || 0) + 1); store.put(cid + li + '_t', (st[cid + li + '_t'] || 0) + tasks.length); store.put(cid + '_last', today()); summary(); };
+  const finish = () => { store.set(cid + li, p()); const st = store.get(); store.put(cid + li + '_n', (st[cid + li + '_n'] || 0) + 1); store.put(cid + li + '_t', (st[cid + li + '_t'] || 0) + anzahl); store.put(cid + '_last', today()); summary(); };
   const summary = () => { rundeEnde(); const pr = p(); const s = starsFor(pr);
     const msg = pr === 100 ? 'Perfekt! Du kannst alles.' : pr >= 90 ? 'Super gemacht!' : pr >= 70 ? 'Gut! Noch ein bisschen üben.' : pr >= 50 ? 'Du bist auf dem Weg. Übe weiter!' : 'Übe diese Stufe noch einmal.';
     const nextLvl = li < cat.levels.length - 1 && !lockInfo(cid, li + 1, store.get()) && pr >= 70 ? `<button class="btn" id="nl">Weiter zu Stufe ${li + 2} →</button>` : '';
@@ -1067,7 +1088,8 @@ function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = 
     box.innerHTML = `<div class="top"><span class="info">${head} · Verbessern (zählt nicht für die Punkte)</span><span style="flex:1"></span><button class="btn light" id="back">← Zurück zur Bilanz</button></div><div id="task"></div>`;
     app.innerHTML = ''; app.appendChild(box); window.scrollTo(0, 0); box.querySelector('#back').onclick = summary; rundeStart(); laeuft = false; bilanz = summary;
     w.task.render(box.querySelector('#task'), (pp, mm) => { if (pp === mm) w.fixed = true; summary(); }); zeigeRueckmeldung(box); };
-  rundeStart(); next(); }
+  runTasks(cid + li, neu, store.get()[cid + li + '_seen'] || [], head, (p1, t1, per, tasks) => { pts = p1; total = t1; anzahl = tasks.length;
+    wrong = per.flatMap((x, i) => x[0] < x[1] ? [{ task: tasks[i], label: x[2], nr: i + 1, pts: x[0], max: x[1], fixed: false }] : []); finish(); }); }
 home();
 // Bilder im Lernteil antippen → gross anzeigen
 document.addEventListener('click', e => { const im = e.target.closest('.learnp img, .lfig img, .picbox img'); if (!im) return;
