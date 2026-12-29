@@ -54,6 +54,7 @@ s += bg('M190 366C188 376 192 384 198 388M180 364C178 378 182 390 190 396')
 # --- Ausschnitt rechts wie bisher ---
 s += '<path d="M620 361L758 164M619 384L784 408" fill="none" stroke="#5d6f70" stroke-width="2.5"/><circle cx="609" cy="370" r="14" fill="none" stroke="#5d6f70" stroke-width="4"/><circle cx="911" cy="272" r="187" fill="#fdfaf4"/>' + AUSSCHNITT
 s += '<circle cx="911" cy="272" r="187" fill="none" stroke="#fff" stroke-width="9"/><circle cx="911" cy="272" r="187" fill="none" stroke="#5d6f70" stroke-width="4.5"/>'
-s += zug((130, 92), (120, 78), (120, 60)) + zug((622, 86), (622, 60)) + zug((92, 338), (150, 452), (150, 524)) + zug((152, 292), (150, 452)) + zug((176, 324), (150, 452)) + zug((963, 175), (963, 60)) + zug((829, 413), (829, 524))
-t = text(120, 41, 'Gleichgewichtsorgan') + text(622, 41, 'Hörschnecke') + text(150, 557, 'Gehörknöchelchen') + text(963, 41, 'Härchen') + text(829, 545, 'Membran mit') + text(829, 569, 'Sinneszellen')
-open(sys.argv[1], 'w').write(svg(1160, 590, s)); open(sys.argv[1].replace('.svg', '_l.svg'), 'w').write(svg(1160, 590, s + t))
+s = '<g transform="translate(0 66)">' + s + '</g>'; HW = max(seite(1) + seite(-1), key=lambda p: math.dist(p, C) if p[0] < 380 and p[1] < 130 else 0); HW = (round(HW[0]), round(HW[1]) + 66); mp = tuple(round(v) for v in M[6][:2])
+s += zug((304, 128), (290, 46), (250, 46)) + zug(HW, (392, 46), (404, 46)) + zug((92, 404), (150, 518), (150, 590)) + zug((152, 358), (150, 518)) + zug((176, 390), (150, 518)) + zug((963, 241), (963, 126)) + zug((mp[0], mp[1] + 66), (600, 590), (640, 590))
+t = text(130, 53, 'Gleichgewichtsorgan') + text(478, 53, 'Hörschnecke') + text(150, 623, 'Gehörknöchelchen') + text(963, 107, 'Härchen') + text(720, 586, 'Membran mit') + text(720, 610, 'Sinneszellen')
+open(sys.argv[1], 'w').write(svg(1160, 656, s)); open(sys.argv[1].replace('.svg', '_l.svg'), 'w').write(svg(1160, 656, s + t))

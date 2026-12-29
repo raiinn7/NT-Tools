@@ -18,8 +18,8 @@ gebiet = fein(innen, True, 4); mk = fein(mark, True, 4)
 eng = [p for p in gebiet]
 s += f'<path d="{kurve(innen)}" fill="#fdf7e6" stroke="{INK}" stroke-width="2"/>'
 weite = lambda x, y: 14.5 + max(0, (y - 230)) * .015
-saat = [p for p in streuen(gebiet, weite) if p[1] < 640 and math.dist(p, (353, 262)) > 13]
-Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z) and math.dist((sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z)), (546, 145)) > 11 and min(math.dist(p, (546, 145)) for p in z) > 7]
+saat = [p for p in streuen(gebiet, weite) if p[1] < 640 and math.dist(p, (353, 262)) > 13 and math.dist(p, (546, 145)) > 20] + [(546 + 12 * math.cos(math.radians(a)), 145 + 12 * math.sin(math.radians(a))) for a in (80, 200, 320)]   # Knochenbälkchen genau in der Lupe
+Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z)]
 i = ''.join(rund(z) for z in Z)
 s += f'<path d="{i}" fill="#c98b6e" stroke="{INK}" stroke-width="1.3"/>'
 # Knochenmark
@@ -29,7 +29,7 @@ s += ''.join(strich(d, 1.7, '#cf9c37') for d in ('M470 470C466 476 468 484 474 4
 G, GD = '#e5555a', '#bd3841'
 aeste = [([(489, 470), (480, 452), (474, 440)], 4), ([(490, 462), (502, 446), (506, 434)], 4), ([(500, 560), (514, 540), (520, 520)], 4), ([(502, 586), (484, 570), (478, 548)], 4), ([(502, 720), (486, 704), (472, 700)], 4), ([(503, 736), (520, 722), (536, 720)], 4), ([(486, 704), (480, 692)], 3), ([(514, 540), (526, 544)], 3)]
 s += ''.join(rohr(P, b, G, GD, 1.5) for P, b in aeste)
-s += rohr([(372, 440), (378, 500), (386, 570), (396, 618), (424, 636), (462, 634), (500, 630)], 9, G, GD, 2)
+s += rohr([(384, 540), (389, 600), (391, 660), (392, 720), (394, 790)], 9, G, GD, 2) + rohr([(372, 440), (378, 500), (386, 570), (396, 608), (424, 622), (462, 620), (500, 616)], 9, G, GD, 2) + strich('M383 545L386 572', 9.6, G)
 s += rohr([(640, 408), (631, 490), (622, 580), (612, 690), (606, 790)], 12, G, GD, 2.2)
 s += rohr([(618, 616), (608, 642), (576, 654), (540, 664), (502, 676)], 9, G, GD, 2)
 s += rohr([(487, 420), (490, 470), (499, 540), (500, 630), (502, 700), (508, 790)], 9, G, GD, 2)
@@ -46,6 +46,6 @@ for z in L:
     d = rund(z); s += form(d, '#c98b6e', '#a96a4e', 6, 7, 2.4)
 s += '</g>' + ''.join(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{w}"/>' for c, w in (('#fff', 9), (LU, 4.5)))
 s += f'<circle cx="546" cy="145" r="22" fill="none" stroke="#fff" stroke-width="7"/><circle cx="546" cy="145" r="22" fill="none" stroke="{LU}" stroke-width="4"/>'
-s += ''.join(zeiger(p) for p in ([(546, 145), (330, 190), (250, 190)], [(502, 700), (360, 690), (250, 690)], [(480, 650), (360, 600), (250, 600)], [(568, 500), (680, 440), (750, 440)], [(588, 620), (680, 560), (750, 560)]))
-text = wort(240, 198, 'Knochenbälkchen', 24, 'end') + wort(240, 698, 'Blutgefässe', 24, 'end') + wort(240, 608, 'Knochenmark', 24, 'end') + wort(760, 448, 'Knochengewebe', 24, 'start') + wort(760, 568, 'Knochenhaut', 24, 'start')
+s += ''.join(zeiger(p) for p in ([(546, 145), (330, 190), (250, 190)], [(391, 640), (250, 640)], [(480, 590), (330, 560), (250, 560)], [(568, 500), (680, 440), (750, 440)], [(411, 726), (250, 726)]))
+text = wort(240, 198, 'Knochenbälkchen', 24, 'end') + wort(240, 648, 'Blutgefässe', 24, 'end') + wort(240, 568, 'Knochenmark', 24, 'end') + wort(760, 448, 'Knochengewebe', 24, 'start') + wort(240, 734, 'Knochenhaut', 24, 'end')
 ablegen('knochen', 1060, 770, s + text); ablegen('knochen_b', 1060, 770, s)

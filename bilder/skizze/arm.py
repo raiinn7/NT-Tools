@@ -1,7 +1,7 @@
 """arm1 (beugen), arm2 (strecken), arm_b (zum Beschriften)"""
 from bewegung import *
 # Muskelformen am Oberarm: (Abstand vom Knochen aussen, Höhe über dem Ellbogen), von oben nach unten
-BEUGER = {'kurz': [(17, 236), (25, 212), (42, 182), (62, 150), (76, 118), (79, 92), (68, 68), (52, 50), (38, 38), (31, 28)],   # zusammengezogen: dicker Bauch weit unten
+BEUGER = {'kurz': [(17, 236), (25, 212), (42, 182), (62, 150), (76, 122), (78, 100), (69, 81), (57, 68), (48, 59), (43, 51)],   # zusammengezogen: dicker Bauch weit unten
           'lang': [(17, 240), (24, 212), (33, 180), (39, 146), (40, 112), (36, 80), (31, 56), (28, 40)]}
 STRECKER = {'lang': [(20, 246), (29, 216), (36, 180), (40, 140), (40, 100), (37, 62), (33, 30), (31, 8)],          # gedehnt: langes, schmales Band bis zum Ellbogen
             'kurz': [(20, 246), (42, 216), (64, 184), (72, 152), (66, 118), (50, 86), (38, 56), (32, 30)]}         # zusammengezogen: dicker Bauch weit oben
@@ -35,9 +35,9 @@ def arm(E, winkel, beuger, strecker, bf, sf):
     K = U([(274, -22), (295, -40), (313, -56), (330, -69)])
     for i, (w, k1, k2) in enumerate(((6, 10, 10), (5.4, 9.5, 8.5), (4.6, 8, 6))): s += roehre(K[i], K[i + 1], w, k1, k2, -1.5, 1.6)
     # Sehnen und Muskeln: oben am Schulterende, unten an Speiche (Beuger) und Ellbogenspitze (Strecker)
-    T = U([(44, -9)])[0]; sehne = lambda P, b, e=(1, 1): form(glied(P, b, e), SEHNE, SEHNE_D, -2.5, -2, 2.2)
+    T = U([(60, -11) if bf == 'kurz' else (44, -9)])[0]; sehne = lambda P, b, e=(1, 1): form(glied(P, b, e), SEHNE, SEHNE_D, -2.5, -2, 2.2)
     s += sehne(O([(-18, 226), (-20, 246), (-17, 262)]), [12, 12, 12]) + sehne(O([(16, 218), (17, 240), (13, 262)]), [10, 10, 12])
-    e = B[-1]; s += sehne(O([(e[0] - 6, e[1] + 14), (e[0] - 5, e[1] - 4)]) + [T], [13, 11, 10])
+    e = B[-1]; s += sehne(O([(e[0] - 1, e[1] + 14), (e[0] - 2, e[1] + 2)]) + [T], [12, 11, 11]) if bf == 'kurz' else sehne(O([(e[0] - 6, e[1] + 14), (e[0] - 5, e[1] - 4)]) + [T], [13, 11, 10])
     e = S[-1]; s += sehne(O([(-e[0] + 7, e[1] + 16), (-e[0] + 5, e[1] - 6)]) + U([(-24, 2)]), [15, 14, 15])
     inn = lambda P, k: [(k * (13 + (x - 13) * (0, .12, .42, .8)[max(0, i - len(P) + 4)]), v + (0, 4, 4, 0)[max(0, i - len(P) + 4)]) for i, (x, v) in enumerate(P)]
     s += muskel(O(inn(B, 1)), O(B), *beuger, n=5 if bf == 'kurz' else 3, saat=2, lw=1.5)

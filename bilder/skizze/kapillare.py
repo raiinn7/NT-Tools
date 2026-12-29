@@ -34,10 +34,14 @@ def farbe(t):
 for i in range(13): x = 32 + i * 83; s += rote(x, my(x) + (-34 if i == 11 else (-20, 16, -8, 24)[i % 4]), 30, .64, (24, -16, 52, 8, -34)[i % 5], farbe(i / 12))
 s += ''.join(plaettchen(x, my(x) + d, 11, i) for i, (x, d) in enumerate(((72, 38), (196, -40), (292, 42), (478, -44), (610, 40), (700, -42), (872, 42), (1010, -36))))
 def schild(x, y, t, b, c): return f'<rect x="{x - b / 2}" y="{y - 20}" width="{b}" height="40" rx="9" fill="#fff" stroke="{c}" stroke-width="2.8"/>' + text(x, y + 8, t, 24)
-R, G, B, O = '#d9303f', '#4f8f2a', '#2d6fb4', '#d98a1a'
-s += pfeil((150, 290), (150, 146), R, 14, 16, 28) + pfeil((330, 352), (330, 520), G, 14, 16, 28) + pfeil((750, 150), (750, 344), B, 14, 16, 28) + pfeil((930, 520), (930, 322), O, 14, 16, 28)
+R, G, B, O = '#d9303f', '#6fa32c', '#2d6fb4', '#e8960f'
+def stoff(x, y1, y2, farbe):
+    """Stoffpfeil mit unterbrochenem Ende"""
+    v = 1 if y2 > y1 else -1; return ''.join(f'<rect x="{x - 7}" y="{min(y1 + v * k, y1 + v * (k + 7))}" width="14" height="7" fill="{farbe}" stroke="{INK}" stroke-width="1.5"/>' for k in (0, 12)) + pfeil((x, y1 + v * 24), (x, y2), farbe, 14, 16, 28)
+s += stoff(84, 262, 442, R) + stoff(268, 324, 500, G) + stoff(335, 312, 128, G) + stoff(415, 334, 152, R) + stoff(665, 150, 340, B) + stoff(735, 520, 360, O) + stoff(905, 100, 276, O) + stoff(1000, 440, 274, B)
 s += strich('M452 352Q540 368 612 358', 9, '#fff') + strich('M452 352Q540 368 612 358', 5) + f'<path d="M610 344L640 353L613 371Z" fill="{INK}" stroke="#fff" stroke-width="1.5"/>'
-s += strich('M540 264V292', 5, '#fff') + strich('M540 264V292', 2.4)
-s += schild(150, 118, 'Sauerstoff', 170, R) + schild(330, 552, 'Nährstoffe', 170, G) + schild(750, 118, 'Kohlenstoffdioxid', 271, B) + schild(930, 552, 'Abfallstoffe', 199, O) + schild(540, 244, 'Kapillare', 148, INK)
+wort = lambda x, y, t: f'<text x="{x}" y="{y}" font-size="26" text-anchor="middle" fill="{INK}" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="6">{t}</text>'
+s += zeiger((150, 200), (190, 66), (322, 66)) + zeiger((462, 66), (632, 66)) + zeiger((478, 168), (540, 66))
+s += wort(258, 57, 'Kapillare') + wort(588, 57, 'Zellen') + wort(92, 474, 'Sauerstoff') + wort(268, 532, 'Nährstoffe') + wort(676, 112, 'Kohlenstoff-') + wort(676, 141, 'dioxid') + wort(735, 552, 'Abfallstoffe')
 s += f'<rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" fill="none" stroke="{INK}" stroke-width="3"/>'
 speichern(sys.argv[1], W, H, s)

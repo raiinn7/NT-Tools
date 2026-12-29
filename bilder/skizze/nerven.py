@@ -67,20 +67,20 @@ hl = [(390, 33), (374, 28), (356, 36), (344, 54), (341, 76), (346, 96), (360, 10
 fu = ['M374 30C378 40 366 44 372 54C378 62 366 66 368 74', 'M356 38C362 46 354 52 356 60C360 68 350 72 352 82', 'M342 72C348 74 350 80 346 88', 'M390 46C382 46 380 54 384 60', 'M390 72C380 70 376 78 380 86C384 92 374 96 372 104', 'M362 82C368 86 366 94 358 98', 'M390 94C386 92 382 96 384 102', 'M364 34C362 42 366 46 364 50', 'M346 58C352 58 352 64 348 66', 'M374 66C380 66 382 70 380 76']
 for m, dx in ((lambda P: P, -5), (sp, -5)): s += form(kurve(m(hl)), '#fbdc8b', '#efc25c', dx, -6, 2.6, ('<g transform="translate(784 0) scale(-1 1)">' if m is sp else '<g>') + ''.join(strich(d, 1.7) for d in fu) + '</g>')
 # --- Ausschnitt: Wirbel von oben ---
-s += strich('M402 300L800 226M402 322L784 500', 2.5, '#5d6f70') + '<circle cx="392" cy="311" r="14" fill="none" stroke="#5d6f70" stroke-width="4"/><circle cx="960" cy="372" r="215" fill="#fdfaf4"/>'
+s += strich('M406 311L856 352', 2.5, '#5d6f70') + '<circle cx="392" cy="311" r="14" fill="none" stroke="#5d6f70" stroke-width="4"/>' + '<g transform="translate(110 0)"><circle cx="960" cy="372" r="215" fill="#fdfaf4"/>'
 # Blick von schräg hinten: zwei Wirbel übereinander, davor das Rückenmark, bei jedem Wirbel treten Nerven ein und aus
 GE, GED, GEH = '#fdda6e', '#e2ac2f', '#fff0b8'; KH = '#fbf6ea'
-V = lambda P, dy=0: [(960 - x, 372 + y + dy) for x, y in P]           # Zeichnung um den Mittelpunkt, seitenverkehrt zur Vorlage
-def knoch(P, dy=0, w=2.5, inn=''): return form(kurve(V(P, dy)), KH, '#dccbab', 5, -6, w, inn)
+V = lambda P, dy=0: [(960 + x, 372 + y + dy) for x, y in P]           # Zeichnung um den Mittelpunkt
+def knoch(P, dy=0, w=2.5, inn=''): return form(kurve(V(P, dy)), KH, '#dccbab', -5, -6, w, inn)
 lin = lambda P, dy=0, w=1.7, c=INK: strich(kurve(V(P, dy), False), w, c)
 z = ''
 # Wirbelkörper mit Bandscheiben (hinten im Bild)
 def koerper(y0, y1, deck=False):
     P = [(-6, y0), (-60, y0 + 4), (-112, y0 + 2), (-127, y0 - 5), (-130, y0 + 20), (-124, (y0 + y1) / 2), (-128, y1 - 20), (-128, y1), (-112, y1 + 8), (-60, y1 + 12), (-6, y1 + 6)]
-    return form(kurve(V(P)), '#f6eedf', '#d8c6a4', 6, -4, 2.4)
-z += form(kurve(V([(-6, 128), (-70, 134), (-118, 128), (-132, 112), (-124, 98), (-60, 94), (-6, 94)])), '#b9dcf2', '#8dc0e2', 4, -3, 2.2) + koerper(132, 226)
-z += form(kurve(V([(-6, 12), (-70, 18), (-118, 12), (-134, -2), (-126, -18), (-60, -22), (-6, -22)])), '#b9dcf2', '#8dc0e2', 4, -3, 2.2) + koerper(18, 100) + koerper(-96, -14)
-z += form(kurve(V([(20, -120), (-30, -132), (-84, -134), (-124, -122), (-138, -104), (-120, -88), (-70, -80), (-10, -82), (30, -96)])), KH, '#e3d4b6', 5, -5, 2.4, f'<path d="{kurve(V([(10, -116), (-34, -124), (-84, -126), (-116, -114), (-122, -102), (-104, -94), (-60, -90), (-6, -94)]))}" fill="none" stroke="#c9b48c" stroke-width="1.5"/>')
+    return form(kurve(V(P)), '#f6eedf', '#d8c6a4', -6, -4, 2.4)
+z += form(kurve(V([(-6, 128), (-70, 134), (-118, 128), (-132, 112), (-124, 98), (-60, 94), (-6, 94)])), '#b9dcf2', '#8dc0e2', -4, -3, 2.2) + koerper(132, 226)
+z += form(kurve(V([(-6, 12), (-70, 18), (-118, 12), (-134, -2), (-126, -18), (-60, -22), (-6, -22)])), '#b9dcf2', '#8dc0e2', -4, -3, 2.2) + koerper(18, 100) + koerper(-96, -14)
+z += form(kurve(V([(20, -120), (-30, -132), (-84, -134), (-124, -122), (-138, -104), (-120, -88), (-70, -80), (-10, -82), (30, -96)])), KH, '#e3d4b6', -5, -5, 2.4, f'<path d="{kurve(V([(10, -116), (-34, -124), (-84, -126), (-116, -114), (-122, -102), (-104, -94), (-60, -90), (-6, -94)]))}" fill="none" stroke="#c9b48c" stroke-width="1.5"/>')
 # Nerven: gelbe Stränge, violett = vom Rückenmark weg, grün = zum Rückenmark hin
 def nerv(P, b=15): d = kurve(V(P), False); return strich(d, b + 4.6) + strich(d, b, GED) + strich(kurve(V([(x, y - b * .16) for x, y in P]), False), b * .56, GE)
 def faecher(P, Q, w=7):
@@ -96,7 +96,7 @@ for dy in (108, 0):
     z += knoch([(58, -22), (66, -56), (74, -86), (90, -100), (112, -94), (130, -78), (132, -58), (116, -48), (98, -48), (88, -30), (80, -4), (64, 2)], dy, 2.4, lin([(84, -80), (100, -72), (114, -62)], dy, 1.5, '#b8a27a'))
 # Rückenmark mit Schnittfläche
 rm = V([(-22, -178), (-23, -60), (-22, 60), (-22, 240), (52, 240), (52, 60), (53, -60), (52, -178)]); d = 'M' + 'L'.join(f'{f(x)} {f(y)}' for x, y in rm) + 'Z'
-z += form(d, GE, GED, 14, 0, 2.6, f'<path d="M{960 + 4} 200V600" stroke="{GEH}" stroke-width="13"/>' + ''.join(strich(f'M{960 - x} {372 + y0}V{372 + y1}', 1.5, '#b98718') for x, y0, y1 in ((22, -166, -70), (32, -170, -98), (41, -164, -60), (22, 46, 60), (32, 150, 214), (22, 146, 206))))
+z += form(d, GE, GED, -14, 0, 2.6, f'<path d="M{960 - 4} 200V600" stroke="{GEH}" stroke-width="13"/>' + ''.join(strich(f'M{960 + x} {372 + y0}V{372 + y1}', 1.5, '#b98718') for x, y0, y1 in ((22, -166, -70), (32, -170, -98), (41, -164, -60), (22, 46, 60), (32, 150, 214), (22, 146, 206))))
 N1, N2, N3 = [(-46, -166), (-74, -148), (-108, -126), (-150, -112), (-190, -108), (-226, -110)], [(-52, -62), (-84, -42), (-124, -26), (-170, -16), (-226, -14)], [(-44, 58), (-84, 76), (-128, 92), (-174, 102), (-226, 106)]
 z += nerv(N3)
 z += faecher([(4, -152), (2, -142), (-2, -132)], (-50, -160)) + nerv(N1)
@@ -119,7 +119,9 @@ s += pfad([(-20, -100), (-36, -88), (-52, -68)] + o(N2[1:4], -5) + [(-184, -20)]
 s += pfad(o(N3[1:3] + [(-168, 101)], -4.500), VI) + pfad([(-194, 109)] + o(N3[1:4], 5)[::-1] + [(-66, 74)], GN)
 s += pfad([(48, -97), (84, -103), (120, -120), (148, -146), (162, -164)], VI) + pfad([(168, -152), (152, -132), (124, -107), (92, -90), (62, -80)], GN)
 s += pfad([(90, 0), (124, -11), (160, -37), (188, -72)], VI) + pfad([(198, -62), (168, -26), (128, 0), (100, 10)], GN) + pfad([(56, -188), (92, -194), (124, -206)], VI)
-s += '</g><circle cx="960" cy="372" r="215" fill="none" stroke="#5d6f70" stroke-width="4.5"/>'
-for p in (((361, 91), (238, 100)), ((392, 140), (238, 100), (200, 100)), ((242, 357), (238, 264)), ((310, 318), (238, 264), (200, 264)), ((375, 541), (238, 676), (200, 676)), ((431, 80), (480, 50), (520, 50)), ((396, 199), (480, 150), (520, 150)), ((940, 184), (815, 110), (815, 84)), ((1079, 241), (1125, 120), (1125, 84)), ((886, 492), (815, 620), (815, 656)), ((1106, 474), (1125, 620), (1125, 656))): s += zug(*p)
-t = ''.join(text(194, y, n, 'end') for y, n in ((95, 'zentrales'), (119, 'Nervensystem'), (259, 'peripheres'), (283, 'Nervensystem'), (683, 'Wirbelsäule'))) + text(526, 57, 'Gehirn', 'start') + text(526, 157, 'Rückenmark', 'start') + text(815, 65, 'Rückenmark') + text(1125, 65, 'Bewegungsnerven') + text(815, 689, 'Wirbel') + text(1125, 689, 'Empfindungsnerven')
-open(sys.argv[1], 'w').write(svg(1240, 720, s)); open(sys.argv[1].replace('.svg', '_l.svg'), 'w').write(svg(1240, 720, s + t))
+s += '</g><circle cx="960" cy="372" r="215" fill="none" stroke="#5d6f70" stroke-width="4.5"/></g>'
+for p in (((431, 80), (520, -38), (600, -38)), ((414, 98), (500, 100), (600, 100)), ((394, 146), (500, 100)), ((396, 199), (500, 238), (600, 238)), ((376, 278), (238, 264), (200, 264)), ((542, 357), (572, 470), (606, 470)), ((470, 330), (572, 470)),
+  ((1086, 186), (1000, 96), (1000, 60)), ((1152, 172), (1210, 84), (1300, 84)), ((1036, 222), (1300, 222)), ((1116, 494), (1300, 530))): s += zug(*p)
+t = ''.join(text(606, y, n, 'start') for y, n in ((-31, 'Gehirn'), (95, 'zentrales'), (119, 'Nervensystem'), (245, 'Rückenmark'))) + text(194, 271, 'Wirbelsäule', 'end') + text(612, 465, 'peripheres', 'start') + text(612, 489, 'Nervensystem', 'start') + text(1000, 44, 'Rückenmark') + ''.join(text(1306, y, n, 'start') for y, n in ((91, 'Bewegungsnerven'), (229, 'Empfindungsnerven'), (537, 'Wirbel')))
+O = '<g transform="translate(0 100)">'
+open(sys.argv[1], 'w').write(svg(1560, 820, O + s + '</g>')); open(sys.argv[1].replace('.svg', '_l.svg'), 'w').write(svg(1560, 820, O + s + t + '</g>'))
