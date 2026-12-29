@@ -1,16 +1,20 @@
 """arm1 (beugen), arm2 (strecken), arm_b (zum Beschriften)"""
 from bewegung import *
-def arm(E, winkel, beuger, strecker, bd, sd):
-    """E = Ellbogen, winkel = Richtung des Unterarms, bd/sd = Dicke von Armbeuger und Armstrecker"""
+# Muskelformen am Oberarm: (Abstand vom Knochen aussen, Höhe über dem Ellbogen), von oben nach unten
+BEUGER = {'kurz': [(17, 236), (25, 212), (42, 182), (62, 150), (76, 118), (79, 92), (68, 68), (52, 50), (38, 38), (31, 28)],   # zusammengezogen: dicker Bauch weit unten
+          'lang': [(17, 240), (24, 212), (33, 180), (39, 146), (40, 112), (36, 80), (31, 56), (28, 40)]}
+STRECKER = {'lang': [(20, 246), (29, 216), (36, 180), (40, 140), (40, 100), (37, 62), (33, 30), (31, 8)],          # gedehnt: langes, schmales Band bis zum Ellbogen
+            'kurz': [(20, 246), (42, 216), (64, 184), (72, 152), (66, 118), (50, 86), (38, 56), (32, 30)]}         # zusammengezogen: dicker Bauch weit oben
+def arm(E, winkel, beuger, strecker, bf, sf):
+    """E = Ellbogen, winkel = Richtung des Unterarms, bf/sf = Form von Armbeuger und Armstrecker"""
     c, z = math.cos(math.radians(winkel)), math.sin(math.radians(winkel))
     U = lambda P: [(E[0] + x * c - y * z, E[1] + x * z + y * c) for x, y in P]          # Unterarm: x zur Hand, y zur Kleinfingerseite
     O = lambda P: [(E[0] + x, E[1] - v) for x, v in P]                                 # Oberarm: v nach oben
-    s = ''
-    # Haut
-    prof = [.3, .74, .95, 1, .78, .38]; boden = [0, 53, 51, 48, 44, 42.5]; hoch = [226, 192, 156, 118, 80, 50]
-    vorne = [(66, 360), (65, 290), (63, 236)] + [(max(b, 24 + bd * p), v) for p, v, b in zip(prof[1:], hoch[1:], boden[1:])] + [(38, 24)]
-    hinten = [(-76, 360), (-72, 290), (-68, 236)] + [(-max(b, 24 + sd * p), v) for p, v, b in zip(prof[1:], hoch[1:], boden[1:])] + [(-42.5, 18)]
-    oberarm = kurve(O(hinten + [(-42, -6), (-32, -18), (0, -20), (30, -8)] + vorne[::-1]))
+    s = ''; B, S = BEUGER[bf], STRECKER[sf]
+    # Haut folgt den Muskeln
+    vorne = [(72, 360), (68, 300), (59, 256)] + [(max(b + 13, 44), v) for b, v in B[1:] if v > 60] + [(44, 40), (38, 24)]
+    hinten = [(-72, 360), (-68, 304), (-59, 262)] + [(-max(b + 13, 45), v) for b, v in S[1:] if v > 26] + [(-44, 18)]
+    oberarm = kurve(O(hinten + [(-43, -4), (-32, -18), (0, -20), (30, -8)] + vorne[::-1]))
     unterarm = kurve(U([(-37, -21), (-43, 0), (-37, 22), (-21, 37), (4, 43), (44, 43), (90, 40), (150, 32), (205, 25), (238, 22), (260, 25), (284, 34), (308, 40), (328, 38), (340, 25), (348, 8), (351, -10), (349, -28), (340, -38), (322, -37), (304, -40), (284, -32), (262, -24), (238, -21), (205, -24), (150, -34), (90, -43), (40, -42), (0, -36)]))
     # Finger: Gelenkpunkte und Breiten
     F = [([(336, -27), (366, -33), (389, -36.5), (406, -38)], [19, 18, 17, 14.5]), ([(341, -8), (374, -10), (400, -11), (418, -10.5)], [19, 18.5, 17.5, 15]), ([(336, 11), (367, 14), (391, 17.5), (408, 21)], [18.5, 17.5, 16.5, 14.5]), ([(326, 28), (349, 34), (367, 40), (381, 46)], [17, 15.5, 14.5, 13])]
@@ -30,23 +34,18 @@ def arm(E, winkel, beuger, strecker, bd, sd):
             u = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); s += roehre(u(K[i + 1], K[i + 2], .08), K[i + 2], w, k1, k2, -1.4, 1.5)
     K = U([(274, -22), (295, -40), (313, -56), (330, -69)])
     for i, (w, k1, k2) in enumerate(((6, 10, 10), (5.4, 9.5, 8.5), (4.6, 8, 6))): s += roehre(K[i], K[i + 1], w, k1, k2, -1.5, 1.6)
-    # Sehnen und Muskeln
-    T = U([(42, -8)])[0]; sehne = lambda P, b, e=(1, 1): form(glied(P, b, e), SEHNE, SEHNE_D, -2.5, -2, 2.2)
-    s += sehne(O([(-19 - sd * .12, 208), (-19, 234), (-15, 256)]), [9, 10, 12]) + sehne(O([(19 + bd * .12, 208), (19, 236), (13, 260)]), [9, 10, 12])
-    s += sehne(O([(-18 - sd * .16, 70), (-24, 42)]) + U([(-25, -7)]), [10, 12, 14])
-    bu, su = (62, 46) if bd > 55 else (46, 42), (58, 44)
-    a = O([(17 + bd * .18, bu[0] + 12), (22 + bd * .12, bu[1] - 6)]); s += sehne(a + [T], [10, 11, 10])
-    st = lambda v, lo: lo + (v - 50) * (226 - lo) / 176
-    lo = 58 if bd > 55 else 46
-    L = O([(13, st(v, lo)) for v in hoch[:4]] + [(15, st(80, lo)), (20, st(50, lo))]); R = O([(15 + bd * p, st(v, lo)) for p, v in zip(prof, hoch)])
-    s += muskel(L, R, *beuger, n=5 if bd > 40 else 3, saat=2, lw=1.5)
-    lo = 56 if sd > 55 else 48
-    R = O([(-13, st(v, lo)) for v in hoch[:4]] + [(-14, st(80, lo)), (-17, st(50, lo))]); L = O([(-15 - sd * p, st(v, lo)) for p, v in zip(prof, hoch)])
-    s += muskel(L, R, *strecker, n=5 if sd > 40 else 3, dx=-5, saat=5, lw=1.5)
+    # Sehnen und Muskeln: oben am Schulterende, unten an Speiche (Beuger) und Ellbogenspitze (Strecker)
+    T = U([(44, -9)])[0]; sehne = lambda P, b, e=(1, 1): form(glied(P, b, e), SEHNE, SEHNE_D, -2.5, -2, 2.2)
+    s += sehne(O([(-18, 226), (-20, 246), (-17, 262)]), [12, 12, 12]) + sehne(O([(16, 218), (17, 240), (13, 262)]), [10, 10, 12])
+    e = B[-1]; s += sehne(O([(e[0] - 6, e[1] + 14), (e[0] - 5, e[1] - 4)]) + [T], [13, 11, 10])
+    e = S[-1]; s += sehne(O([(-e[0] + 7, e[1] + 16), (-e[0] + 5, e[1] - 6)]) + U([(-24, 2)]), [15, 14, 15])
+    inn = lambda P, k: [(k * (13 + (x - 13) * (0, .12, .42, .8)[max(0, i - len(P) + 4)]), v + (0, 4, 4, 0)[max(0, i - len(P) + 4)]) for i, (x, v) in enumerate(P)]
+    s += muskel(O(inn(B, 1)), O(B), *beuger, n=5 if bf == 'kurz' else 3, saat=2, lw=1.5)
+    s += muskel(O([(-x, v) for x, v in S]), O(inn(S, -1)), *strecker, n=5 if sf == 'kurz' else 2, dx=-5, saat=5, lw=1.5)
     return s
 rot, ruhe, normal = (ROT, ROT_D, ROT_L), (RUHE, RUHE_D, RUHE_L), (MUSK, MUSK_D, MUSK_L)
 def pfeil(d, spitze):
     return strich(d, 13, '#0f8a4b', 'style="stroke-linecap:butt"') + f'<path d="{spitze}" fill="#0f8a4b"/>'
-ablegen('arm1', 640, 420, arm((148, 318), -39, rot, ruhe, 66, 26) + pfeil('M524 362A345 345 0 0 0 491 175', 'M478 146L509 169L477 184Z'))
-ablegen('arm2', 620, 500, arm((122, 291), 23, ruhe, rot, 28, 58) + pfeil('M445 139A350 350 0 0 1 474 305', 'M473 334L458 300L491 301Z'))
-ablegen('arm_b', 820, 420, arm((345, 300), -9, normal, normal, 48, 46) + zeiger([(390, 170), (500, 110), (570, 110)]) + zeiger([(302, 170), (210, 110), (140, 110)]))
+ablegen('arm1', 640, 420, arm((148, 318), -39, rot, ruhe, 'kurz', 'lang') + pfeil('M524 362A345 345 0 0 0 491 175', 'M478 146L509 169L477 184Z'))
+ablegen('arm2', 620, 500, arm((122, 291), 23, ruhe, rot, 'lang', 'kurz') + pfeil('M445 139A350 350 0 0 1 474 305', 'M473 334L458 300L491 301Z'))
+ablegen('arm_b', 820, 420, arm((345, 322), -36, normal, normal, 'kurz', 'lang') + zeiger([(386, 170), (140, 170)]) + zeiger([(320, 256), (140, 256)]))

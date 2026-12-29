@@ -31,19 +31,19 @@ def lunge_offen(L, w=2.8, blase=1):
     tr += [(*L.p(*q), 13 * L.sx * blase, .3) for q in ((-94, 34), (-172, 156), (-174, 264))]
     s = f'<path d="{aussen}" fill="#eaf5fc"/>' + strich(aussen, w) + f'<path d="{innen}" fill="{TIEF}"/>' + strich(innen, 1.8)
     return s, [(L.P(P), b * L.sx) for P, b in AESTE] + zw, tr
-def lunge_zu(L, w=2.8):
-    s = form(kurve(L.P(LINKS)), BL, BD, -9, -7, w)
+def lunge_zu(L, w=2.8, rand=None):
+    s = form(kurve(L.P(rand or LINKS)), BL, BD, -9, -7, w)
     s += strich(L.d('M118 250C140 236 176 200 201 170'), 2.2) + strich(L.d('M88 24C116 40 140 74 154 110'), 5, '#d9edf9')
     s += ''.join(strich(L.d(d), 2, '#6fa6cb') for d in ('M62 70C74 96 92 116 120 126', 'M80 100C82 122 92 140 108 152', 'M150 232C160 246 172 256 186 258'))
     return s
-def herz(L, bunt=True):
-    R, RD, B, BLD = ('#ea7a78', '#cf5355', '#8fb2df', '#5f88be') if bunt else (WEISS, GRAU, WEISS, GRAU)
+def herz(L, bunt=True, matt=False):
+    R, RD, B, BLD = ('#f2b0ab', '#dd8b88', '#b7cbe6', '#92aed3') if matt else ('#ea7a78', '#cf5355', '#8fb2df', '#5f88be') if bunt else (WEISS, GRAU, WEISS, GRAU)
     s = rohr(L.P([(-16, 108), (-18, 150), (-16, 200), (-14, 278)]), 20 * L.sx, B, BLD, 2.3)
     s += ''.join(rohr(L.P([(x, 122), (x2, 88)]), 9 * L.sx, R, RD, 2) for x, x2 in ((12, 4), (26, 26), (40, 47)))
     s += rohr(L.P([(14, 186), (8, 144), (22, 118), (44, 118), (56, 142), (56, 170)]), 21 * L.sx, R, RD, 2.4)
     s += rohr(L.P([(34, 184), (40, 160), (60, 150), (76, 154)]), 17 * L.sx, B, BLD, 2.4)
     h = [(-28, 186), (-32, 212), (-20, 242), (8, 268), (44, 288), (82, 300), (104, 294), (111, 268), (102, 234), (82, 200), (54, 178), (18, 170), (-10, 172)]
-    s += form(kurve(L.P(h)), '#ec7472' if bunt else WEISS, '#cc4c50' if bunt else GRAU, -10, -9, 2.8, strich(L.d('M36 174C40 212 62 260 96 298'), 2.1) + strich(L.d('M46 208C62 212 74 224 78 242M56 236C50 250 52 262 58 270'), 1.7) + strich(L.d('M-22 192C-4 206 16 202 34 182'), 1.9))
+    s += form(kurve(L.P(h)), '#f2a9a5' if matt else '#ec7472' if bunt else WEISS, '#dc8482' if matt else '#cc4c50' if bunt else GRAU, -10, -9, 2.8, strich(L.d('M36 174C40 212 62 260 96 298'), 2.1) + strich(L.d('M46 208C62 212 74 224 78 242M56 236C50 250 52 262 58 270'), 1.7) + strich(L.d('M-22 192C-4 206 16 202 34 182'), 1.9))
     return s
 def zwerchfell(L):
     o = [(-222, 336), (-204, 312), (-160, 292), (-104, 281), (-50, 280), (0, 296), (50, 306), (104, 306), (150, 304), (190, 322), (222, 346)]

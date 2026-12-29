@@ -19,7 +19,7 @@ eng = [p for p in gebiet]
 s += f'<path d="{kurve(innen)}" fill="#fdf7e6" stroke="{INK}" stroke-width="2"/>'
 weite = lambda x, y: 14.5 + max(0, (y - 230)) * .015
 saat = [p for p in streuen(gebiet, weite) if p[1] < 640 and math.dist(p, (353, 262)) > 13]
-Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z) and math.dist((sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z)), (353, 262)) > 15 and min(math.dist(p, (353, 262)) for p in z) > 7]
+Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z) and math.dist((sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z)), (546, 145)) > 11 and min(math.dist(p, (546, 145)) for p in z) > 7]
 i = ''.join(rund(z) for z in Z)
 s += f'<path d="{i}" fill="#c98b6e" stroke="{INK}" stroke-width="1.3"/>'
 # Knochenmark
@@ -46,6 +46,6 @@ for z in L:
     d = rund(z); s += form(d, '#c98b6e', '#a96a4e', 6, 7, 2.4)
 s += '</g>' + ''.join(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{w}"/>' for c, w in (('#fff', 9), (LU, 4.5)))
 s += f'<circle cx="546" cy="145" r="22" fill="none" stroke="#fff" stroke-width="7"/><circle cx="546" cy="145" r="22" fill="none" stroke="{LU}" stroke-width="4"/>'
-s += ''.join(zeiger(p) for p in ([(353, 262), (300, 190), (250, 190)], [(502, 700), (360, 690), (250, 690)], [(480, 650), (360, 600), (250, 600)], [(568, 500), (680, 440), (750, 440)], [(588, 620), (680, 560), (750, 560)]))
+s += ''.join(zeiger(p) for p in ([(546, 145), (330, 190), (250, 190)], [(502, 700), (360, 690), (250, 690)], [(480, 650), (360, 600), (250, 600)], [(568, 500), (680, 440), (750, 440)], [(588, 620), (680, 560), (750, 560)]))
 text = wort(240, 198, 'Knochenbälkchen', 24, 'end') + wort(240, 698, 'Blutgefässe', 24, 'end') + wort(240, 608, 'Knochenmark', 24, 'end') + wort(760, 448, 'Knochengewebe', 24, 'start') + wort(760, 568, 'Knochenhaut', 24, 'start')
 ablegen('knochen', 1060, 770, s + text); ablegen('knochen_b', 1060, 770, s)

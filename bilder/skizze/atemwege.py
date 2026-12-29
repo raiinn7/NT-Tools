@@ -23,8 +23,11 @@ s += strich('M500 204C536 196 578 196 610 204M508 217C540 210 578 211 604 217', 
 s += form(kurve([(484, 272), (506, 260), (540, 256), (574, 262), (592, 280), (594, 302), (578, 316), (540, 316), (504, 306), (488, 292)]), '#f0a3a0', '#d97f80', -5, -6, 2.4)
 s += f'<path d="M482 262q7 -1 9 1l-1 10q-5 2 -8 -1ZM484 236q6 -2 8 0l-1 9q-4 1 -7 -1Z" fill="#fff" stroke="{INK}" stroke-width="1.6"/>'
 # --- Lungenflügel, Luftröhre, Bronchien, Herz ---
+s += herz(L, matt=True)   # im Hintergrund, von den Lungenflügeln teilweise verdeckt
 offen, aeste, trauben = lunge_offen(L); s += offen
-lb = kurve(L.P([(0, 88), (18, 110), (44, 124), (76, 128)]), False); s += strich(lb, 19) + strich(lb, 14.6, LUFT) + lunge_zu(L)
+VOR = [(40, 34), (38, 78), (40, 128), (44, 168), (52, 200), (66, 232), (86, 262), (112, 286), (140, 300)] + LINKS[8:]
+hinter = strich(L.d('M52 178C82 200 102 234 111 268C108 280 106 288 104 292'), 2, '#5b93b8', 'stroke-dasharray="2 6"')
+lb = kurve(L.P([(0, 88), (18, 110), (44, 124), (76, 128)]), False); s += strich(lb, 19) + strich(lb, 14.6, LUFT) + lunge_zu(L, rand=VOR) + hinter
 luftroehre = [(624, 344), (621, 420), (616, 480), (613, 530)]
 s += strich(kurve(L.P([(0, 88), (18, 110), (30, 118)]), False), 19) + strich(kurve(luftroehre, False), 39)
 s += baum(aeste, trauben)
@@ -37,10 +40,10 @@ s += form(kurve([(611, 312), (600, 300), (594, 284), (596, 268), (604, 260), (61
 s += form(kurve([(620, 740), (700, 730), (780, 750), (818, 800), (812, 870), (770, 930), (720, 990), (600, 990), (560, 940), (640, 890), (668, 840), (640, 790)]), WEISS, GRAU, -8, -7, 2.3, strich('M744 772C770 810 766 860 730 900M716 780C742 814 736 856 700 884', 1.5, '#8d999f'))
 s += darm([(440, 990), (438, 950), (470, 930), (530, 942), (600, 956), (670, 950), (740, 926), (782, 914), (806, 940), (808, 990)], 44, 32, WEISS, GRAU, 2.1)
 s += form(kurve([(414, 748), (456, 716), (540, 712), (640, 730), (716, 748), (734, 764), (700, 796), (640, 826), (570, 858), (500, 896), (440, 924), (414, 906), (404, 850), (404, 790)]), '#e6eaec', '#c3cbd0', -8, -8, 2.3, strich('M584 722C592 770 588 812 574 856', 1.9))
-s += herz(L) + zwerchfell(L)
+s += zwerchfell(L)
 # --- Weg der Luft ---
-ohne_vene = lambda P: ''.join(kreis(x, y, 3.2, 'fill="#d9303f"') for x, y, _ in entlang(P, 14) if not (572 < x < 606 and y > 480))   # hinter der Vene nicht sichtbar
-s += ohne_vene([(468, 226), (492, 208), (540, 204), (600, 205), (640, 222), (644, 262), (634, 300), (625, 350), (621, 420), (616, 480), (610, 526), (590, 544), (548, 560), (520, 566), (510, 594), (507, 630), (496, 664), (462, 684)])
+weg_ = lambda P: ''.join(kreis(x, y, 3.2, 'fill="#d9303f"') for x, y, _ in entlang(P, 14))
+s += weg_([(468, 226), (492, 208), (540, 204), (600, 205), (640, 222), (644, 262), (634, 300), (625, 350), (621, 420), (616, 480), (610, 526), (590, 544), (548, 560), (520, 566), (510, 594), (507, 630), (496, 664), (462, 684)])
 s += '<path d="M396 221H424V211L446 226L424 241V231H396Z" fill="#d9303f" stroke="#2b3438" stroke-width="1.6" stroke-linejoin="round"/>'
 # --- Lupe mit Lungenbläschen ---
 s += strich('M421 700L345 774', 5, '#fff') + strich('M421 700L345 774', 2.2) + kreis(436, 694, 21, 'fill="none" stroke="#fff" stroke-width="6"') + kreis(436, 694, 21, f'fill="none" stroke="{INK}" stroke-width="2.6"')
