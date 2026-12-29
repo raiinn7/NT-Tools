@@ -1,23 +1,30 @@
 import sys; from teile_blut import *
-BL_ = ('#7fa9e0', '#4a78bd', '#5f8dd0')
-def gefaess(cx, cy, rx, ry, b, innen, dicke, farben, zellen, ring, wobble=0):
-    """Blutgefäss: Schnittfläche vorne, Rohr läuft nach rechts hinten weiter"""
-    el = lambda a, c, w=0: kurve([(cx + (a + w * math.sin(2 * t + 1)) * math.cos(t), cy + (c + w * math.cos(3 * t)) * math.sin(t)) for t in (i * math.pi / 14 for i in range(28))])
-    k = .8; X = cx + b; Y = cy - 14; o = ((cx + 8, cy - ry + .5), (X, Y - ry * k)); u = ((cx + 8, cy + ry - .5), (X, Y + ry * k))
-    rohr_ = f'M{f(o[0][0])} {f(o[0][1])}C{f(cx + b * .4)} {f(cy - ry * .98)} {f(cx + b * .7)} {f(Y - ry * k)} {f(X)} {f(Y - ry * k)}C{f(X + rx * k * 1.1)} {f(Y - ry * k)} {f(X + rx * k * 1.1)} {f(Y + ry * k)} {f(X)} {f(Y + ry * k)}C{f(cx + b * .7)} {f(Y + ry * k)} {f(cx + b * .4)} {f(cy + ry * .98)} {f(u[0][0])} {f(u[0][1])}Z'
-    s = form(rohr_, '#f7d3c4', '#e2ab97', 0, -26, 3, ''.join(strich(f'M{f(cx + b * p)} {f(cy + ry * q)}q{f(b * .14)} {f(-ry * .03)} {f(b * .26)} {f(-ry * .07)}', 1.8, '#d39a86') for p, q in ((.5, -.62), (.72, -.4), (.55, -.12), (.74, .12), (.52, .36), (.7, .55))))
-    s += f'<path d="{el(rx, ry, wobble)}" fill="#fbe0d3" stroke="{INK}" stroke-width="3"/>'
-    s += f'<path d="{el(rx - 9, ry - 9, wobble)}" fill="#ec8f7c" stroke="{INK}" stroke-width="2"/>'
-    ia, ib = innen
-    for n in range(1, ring + 1):
-        t = n / (ring + 1); a = rx - 9 + (ia + 11 - rx + 9) * t; c = ry - 9 + (ib + 11 - ry + 9) * t
-        s += strich(el(a, c, wobble), 1.8, '#bf5a4b', f'stroke-dasharray="{46 + n * 9} {13 + n * 3} {24 + n * 5} 10"')
-    s += f'<path d="{el(ia + 9, ib + 9, wobble)}" fill="#fdf3ee" stroke="{INK}" stroke-width="2.2"/>'
-    s += ''.join(strich(f'M{f(cx + ia * math.cos(t))} {f(cy + ib * math.sin(t))}L{f(cx + (ia + 9) * math.cos(t))} {f(cy + (ib + 9) * math.sin(t))}', 1.5) for t in (i * math.pi / 5 + .2 for i in range(10)))
-    i = 'g%d' % cx; d = el(ia, ib, wobble)
-    return s + f'<clipPath id="{i}"><path d="{d}"/></clipPath><path d="{d}" fill="{farben[0]}"/><g clip-path="url(#{i})"><path d="{d}" transform="translate({f(ia * .3)} {f(-ib * .12)})" fill="{farben[1]}"/>' + ''.join(rote(x, y, r, .66, a, ring_) for x, y, r, a, ring_ in zellen) + f'</g><path d="{d}" fill="none" stroke="{INK}" stroke-width="2.4"/>'
-s = gefaess(228, 260, 134, 168, 196, (54, 68), 0, ('#c9484b', '#f0a09c'), [(204, 236, 26, 20, ROTE), (250, 270, 27, -26, ROTE), (208, 304, 24, 40, ROTE)], 6)
-s += gefaess(704, 266, 108, 146, 196, (76, 112), 0, ('#4f86c6', '#a9cdf0'), [(676, 214, 27, 16, BL_), (738, 246, 27, -32, BL_), (668, 296, 26, 44, BL_), (724, 334, 27, -8, BL_)], 1, 3)
-s += zeiger((262, 142), (440, 45)) + zeiger((696, 137), (570, 45))
-s += text(300, 474, 'Arterie', 30) + text(300, 508, 'dicke Wand mit vielen Muskeln', 21, fett=400) + text(790, 474, 'Vene', 30) + text(790, 508, 'dünne Wand mit wenig Muskeln', 21, fett=400) + text(505, 36, 'Muskeln in der Wand')
-speichern(sys.argv[1], 1040, 540, s)
+BL_ = ('#5fa0dc', '#2f6fb5', '#4384c9')
+def skaliert(P, m, kx, ky): return [(m[0] + (x - m[0]) * kx, m[1] + (y - m[1]) * ky) for x, y in P]
+def innen(P, m, d):
+    """Umriss um d nach innen versetzt"""
+    return [(x - (x - m[0]) / math.dist((x, y), m) * d, y - (y - m[1]) / math.dist((x, y), m) * d) for x, y in P]
+def schnitt(name, P, m, dicke, farben, zellen, ringe, w=3):
+    """Schnittfläche: Aussenschicht, Muskeln, helle Innenschicht aus flachen Zellen, Blut"""
+    s = f'<path d="{kurve(P)}" fill="#fbcdb6" stroke="{INK}" stroke-width="{w}"/>'
+    s += ''.join(f'<circle cx="{f(x)}" cy="{f(y)}" r="1.9" fill="#e5795f"/>' for x, y, _ in entlang((lambda Q: Q + Q[:1])(innen(P, m, 6.5)), 25))
+    a = innen(P, m, 13); s += f'<path d="{kurve(a)}" fill="#f08a6c" stroke="{INK}" stroke-width="2"/>'
+    for n in range(1, ringe + 1): s += strich(kurve(innen(P, m, 13 + (dicke - 13) * n / (ringe + 1))), 1.7, '#c9583f' if n % 2 else '#f9b9a0', f'stroke-dasharray="{50 + n * 11} {16 + n * 5} {22 + n * 7} 12"')
+    b, c = innen(P, m, dicke), innen(P, m, dicke + 10); s += f'<path d="{kurve(b)}" fill="#fff" stroke="{INK}" stroke-width="2.2"/>'
+    k = len(P); s += ''.join(strich(f'M{f(b[i][0])} {f(b[i][1])}L{f(c[i][0])} {f(c[i][1])}', 1.6) for i in range(1, k, 2)); d = kurve(c)
+    return s + f'<clipPath id="{name}"><path d="{d}"/></clipPath><path d="{d}" fill="{farben[0]}"/><g clip-path="url(#{name})"><path d="{kurve(skaliert(c, (m[0] + 40, m[1] - 30), .8, .86))}" fill="{farben[1]}"/>' + ''.join(rote(x, y, r, .68, q, F) for x, y, r, q, F in zellen) + f'</g><path d="{d}" fill="none" stroke="{INK}" stroke-width="2.4"/>'
+AM, VM = (392, 300), (672, 296)
+A = [(AM[0] + 144 * math.cos(t * math.tau / 24), AM[1] + 144 * math.sin(t * math.tau / 24)) for t in range(24)]
+V = [(566, 214), (580, 180), (610, 162), (648, 162), (688, 172), (726, 192), (756, 220), (776, 254), (783, 292), (776, 330), (756, 364), (726, 392), (690, 412), (650, 423), (612, 422), (582, 408), (568, 380), (561, 340), (558, 296), (560, 252)]
+G, GD = '#eceef2', '#d3d6dd'
+s = ''
+# Arterie läuft hinter der Vene weiter
+s += form('M446 168C500 198 546 220 600 252L700 300L664 418C628 440 560 448 500 446L402 445Z', G, GD, 0, -30, 2.8)
+# Vene läuft nach rechts hinten weiter
+s += form('M690 172C744 200 790 246 846 254C896 256 938 262 948 318C956 380 930 420 886 422C810 424 730 424 640 424Z', G, GD, -6, -34, 2.8)
+s += schnitt('ar', A, AM, 66, ('#ee8f7e', '#e4606a'), [(362, 268, 32, 26, ROTE), (436, 304, 30, -58, ROTE), (384, 352, 28, 52, ROTE)], 5)
+s += schnitt('ve', V, VM, 26, ('#5cbcea', '#a4dbf7'), [(650, 250, 36, -8, BL_), (730, 280, 31, -14, BL_), (694, 356, 33, 30, BL_)], 1)
+s += strich('M20 92H560', 5.2, '#fff') + strich('M20 92H560', 2.2) + zeiger((380, 190), (300, 92)) + zeiger((640, 181), (560, 92))
+s += zeiger((250, 270), (190, 176), (20, 176)) + zeiger((781, 306), (850, 176), (1016, 176))
+s += text(20, 50, 'Muskeln in den', 26, 'start') + text(20, 81, 'Wänden der Blutgefässe', 26, 'start') + text(20, 166, 'Arterie', 26, 'start') + text(1016, 166, 'Vene', 26, 'end')
+speichern(sys.argv[1], 1040, 466, s)

@@ -44,14 +44,16 @@ s += strich('M664 552L640 560', 0) + weg([(426, 288), (430, 252), (432, 214)], G
 cx, cy, R = 165, 545, 155; LU = '#5d6f70'
 lupe = strich(f'M438 290L238 408M434 324L312 494', 2.4, LU) + f'<circle cx="446" cy="306" r="22" fill="none" stroke="#fff" stroke-width="7"/><circle cx="446" cy="306" r="22" fill="none" stroke="{LU}" stroke-width="4"/>'
 s += lupe + f'<clipPath id="lu"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath><circle cx="{cx}" cy="{cy}" r="{R}" fill="#fdfaf4"/><g clip-path="url(#lu)">'
-s += rohr([(186, 556), (206, 588), (236, 610), (262, 622)], 17, NE, NED)
-s += form('M54 520V592C54 628 100 650 138 650C176 650 222 628 222 592V520Z', NE, NED, -10, -6, 2.8)
-s += f'<ellipse cx="138" cy="520" rx="84" ry="56" fill="#fdeebf" stroke="{INK}" stroke-width="2.8"/>'
-s += f'<path d="M134 508C126 496 112 478 98 484C86 490 92 506 102 514C108 520 104 528 96 536C86 548 96 562 110 556C122 552 126 538 134 532H142C150 538 154 552 166 556C180 562 190 548 180 536C172 528 168 520 174 514C184 506 190 490 178 484C164 478 150 496 142 508Z" fill="#cbb3bf" stroke="{INK}" stroke-width="2"/><circle cx="138" cy="520" r="3.4" fill="{INK}"/>'
-s += rohr([(204, 488), (232, 486), (256, 512), (266, 560), (268, 620), (286, 700)], 18, NE, NED) + form(kurve([(246, 506), (264, 512), (274, 538), (274, 560), (260, 562), (248, 542), (242, 520)]), NE, NED, -4, -4, 2.3)
-s += weg([(300, 688), (284, 628), (281, 556), (268, 508), (234, 472), (196, 482), (182, 500)], GR, 5) + weg([(168, 540), (192, 572), (222, 600), (248, 618), (263, 648)], VI, 5) + weg([(150, 484), (144, 452), (142, 424)], GRAU, 5)
+s += rohr([(196, 494), (222, 470), (254, 466), (280, 488), (288, 530), (290, 586)], 17, NE, NED)   # vordere Wurzel (Bauchseite, im Schnitt oben)
+s += form('M50 520V600C50 636 96 658 134 658C172 658 218 636 218 600V520Z', NE, NED, -10, -6, 2.8)
+s += strich('M218 548C240 566 262 580 286 592', 0)
+s += f'<ellipse cx="134" cy="520" rx="84" ry="58" fill="#fdeebf" stroke="{INK}" stroke-width="2.8"/>' + strich('M134 577V566M134 463V472', 2)
+# graue Substanz: oben die breiten Vorderhörner, unten die schmalen Hinterhörner
+s += f'<path d="M126 512C122 500 118 486 104 480C86 474 72 488 80 502C86 512 104 512 108 520C108 532 94 540 84 552C78 562 90 568 98 560C108 550 114 536 126 530H142C154 536 160 550 170 560C178 568 190 562 184 552C174 540 160 532 160 520C164 512 182 512 188 502C196 488 182 474 164 480C150 486 146 500 142 512Z" fill="#cbb3bf" stroke="{INK}" stroke-width="2"/><circle cx="134" cy="521" r="3.4" fill="{INK}"/>'
+s += rohr([(196, 556), (222, 582), (252, 594), (280, 600), (294, 640), (300, 710)], 18, NE, NED) + form(kurve([(216, 566), (236, 570), (258, 584), (266, 600), (250, 606), (228, 598), (212, 582)]), NE, NED, -4, -4, 2.3)   # hintere Wurzel mit Spinalganglion
+s += weg([(284, 676), (276, 634), (262, 618), (236, 612), (208, 592), (184, 562)], GR, 5) + weg([(172, 490), (206, 462), (250, 448), (286, 464), (302, 508), (304, 566)], VI, 5) + weg([(100, 512), (92, 470), (92, 440)], GRAU, 5)
 s += f'</g><circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{LU}" stroke-width="4.5"/>'
 # --- Beschriftung ---
-s += zeiger((556, 92), (690, 60), (712, 60)) + zeiger((538, 380), (660, 320), (690, 320)) + zeiger((736, 544), (736, 654)) + zeiger((429, 260), (330, 226), (304, 226)) + zeiger((76, 528), (76, 372))
-s += text(722, 67, 'Gehirn', 22, 'start') + text(700, 327, 'Bewegungsnerven', 22, 'start', VI) + text(736, 680, 'Empfindungsnerven', 22, 'middle', GR) + text(294, 220, 'erst danach:', 21, 'end', GRAU) + text(294, 244, 'Schmerz', 21, 'end', GRAU) + text(84, 362, 'Rückenmark', 22, 'middle')
+s += zeiger((556, 92), (690, 60), (712, 60)) + zeiger((538, 380), (660, 320), (690, 320)) + zeiger((736, 544), (736, 654)) + zeiger((429, 260), (330, 226), (304, 226)) + zeiger((66, 530), (66, 372))
+s += text(722, 67, 'Gehirn', 22, 'start') + text(700, 327, 'Bewegungsnerven', 22, 'start', VI) + text(736, 680, 'Empfindungsnerven', 22, 'middle', GR) + text(294, 220, 'erst danach:', 21, 'end', GRAU) + text(294, 244, 'Schmerz', 21, 'end', GRAU) + text(80, 362, 'Rückenmark', 22, 'middle')
 speichern(sys.argv[1], W, H, s)

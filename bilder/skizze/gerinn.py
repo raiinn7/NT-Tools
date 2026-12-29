@@ -40,8 +40,16 @@ def feld(X, i):
             y = 144 + n * 6.6; b = math.sqrt(max(.1, 1 - ((y - 190) / 56) ** 2)); a = (150 - 40 * b, y + z.uniform(-5, 5)); e = (150 + 40 * b, y + z.uniform(-16, 16)); m = [(a[0] + (e[0] - a[0]) * t, a[1] + (e[1] - a[1]) * t + z.uniform(-15, 15)) for t in (.28, .55, .8)]
             d = kurve([a] + m + [e], False); g += strich(d, 4.6) + strich(d, 2.6, '#3fb8a6')
     return f'<g transform="translate({X} 0)"><clipPath id="f{i}"><path d="M-6 6H284V{H - 4}H-6Z"/></clipPath><g clip-path="url(#f{i})">{g}</g></g>'
-s += feld(28, 1) + feld(378, 2) + feld(728, 3)
+def ruf(X, p, y, t, x2, knick=262, zwei=None):
+    """Beschriftung rechts neben dem Bild, Text steht auf der Linie"""
+    d = f'M{X + p[0]} {p[1]}L{X + knick} {y}H{X + x2}'; r = strich(d, 5.2, '#fff') + strich(d, 2.2) + f'<circle cx="{X + p[0]}" cy="{p[1]}" r="4.5" fill="{INK}" stroke="#fff" stroke-width="1.5"/>'
+    return r + ''.join(text(X + x2, y - 9 - 27 * n, z_, 25, 'end', fett=600) for n, z_ in enumerate((zwei, t) if zwei else (t,)))
+fluss = lambda d, sp: strich(d, 3.4) + f'<path d="{sp}" fill="{INK}"/>'
+X1, X2, X3 = 28, 484, 940
+s += feld(X1, 1) + feld(X2, 2) + feld(X3, 3)
+for X in (X1, X2, X3): s += fluss(f'M{X + 76} 424V46', f'M{X + 69} 50L{X + 76} 24L{X + 83} 50Z')
+s += fluss(f'M{X1 + 76} 262C{X1 + 78} 212 {X1 + 96} 196 {X1 + 140} 196H{X1 + 186}', f'M{X1 + 184} 189L{X1 + 210} 196L{X1 + 184} 203Z')
 s += pfeil((4, 345), (46, 345), INK, 7, 9, 15) + pfeil((214, 345), (170, 345), INK, 7, 9, 15)
-for x, z_ in ((20, ('1  Gefäss verletzt: Blut', 'fliesst aus, das Blutgefäss', 'zieht sich zusammen')), (370, ('2  Blutplättchen sammeln', 'sich, Botenstoffe werden', 'frei')), (720, ('3  Proteinfäden bilden', 'ein festes Geflecht'))):
-    s += ''.join(text(x, round(480 + 23 * n, 1), t, 20.5, 'start', fett=600) for n, t in enumerate(z_))
-speichern(sys.argv[1], 1030, 540, s)
+s += ruf(X1, (150, 72), 72, 'Blutgefäss', 430) + ruf(X1, (222, 178), 178, 'Wunde', 430, 300) + ruf(X1, (146, 236), 292, 'Verletzung des', 430, 262, 'Blutgefässes') + ruf(X1, (232, 396), 396, 'Hautoberfläche', 440)
+s += ruf(X2, (176, 190), 190, 'Blutplättchen', 412) + ruf(X2, (108, 280), 300, 'Botenstoffe', 412) + ruf(X3, (178, 186), 186, 'Fäden aus Proteinen', 500)
+speichern(sys.argv[1], 1452, 444, s)

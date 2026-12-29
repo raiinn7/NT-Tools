@@ -38,7 +38,16 @@ def pfeil(a, b, farbe, d=11, k=17, kl=26):
     return f'<path d="M{p(0, d / 2)}L{p(l - kl, d / 2)}L{p(l - kl, k)}L{p(l, 0)}L{p(l - kl, -k)}L{p(l - kl, -d / 2)}L{p(0, -d / 2)}Z" fill="{farbe}" stroke="{INK}" stroke-width="2"/>'
 def text(x, y, t, g=24, a='middle', farbe=INK, fett=700): return f'<text x="{x}" y="{y}" font-size="{g}" text-anchor="{a}" fill="{farbe}" font-weight="{fett}">{t}</text>'
 def blatt(links, rechts):
-    """beide Personen (rechts gespiegelt) mit Überschriften und Luftpfeilen"""
-    s = links + f'<g transform="matrix(-1 0 0 1 1040 0)">{rechts}</g>' + text(150, 40, 'Einatmen', 32, farbe=ROT) + text(890, 40, 'Ausatmen', 32, farbe=BLAU) + text(362, 200, 'Luft', 24, 'start') + text(684, 200, 'Luft', 24, 'end')
-    return s + pfeil((352, 192), (276, 192), ROT, 13, 16, 28) + pfeil((770, 192), (694, 192), BLAU, 13, 16, 28)
-def unten(links, rechts): return ''.join(text(x, 870 + 28 * i, t, 22, a, fett=400) for x, a, z in ((20, 'start', links), (1020, 'end', rechts)) for i, t in enumerate(z))
+    """beide Personen (rechts gespiegelt), «Einatmen» und «Ausatmen» über den Luftpfeilen"""
+    s = links + f'<g transform="matrix(-1 0 0 1 1040 0)">{rechts}</g>' + text(372, 164, 'Einatmen', 27) + text(668, 164, 'Ausatmen', 27)
+    for x, r in ((436, ROT), (450, ROT), (764, BLAU), (750, BLAU)): s += f'<path d="M{x - 4} 185h7v14h-7Z" fill="{r}" stroke="{INK}" stroke-width="1.4"/>'
+    return s + pfeil((424, 192), (278, 192), ROT, 14, 18, 30) + pfeil((738, 192), (604, 192), BLAU, 14, 18, 30)
+def brustraum(oben, unten_l, unten_r, y=None):
+    """Klammern: Höhe des Brustraums beim Ein- und Ausatmen"""
+    y = y or (oben + unten_l) / 2; p = 'stroke-dasharray="1.5 6"'; s = ''
+    for x0, x1, u in ((288, 392, unten_l), (752, 648, unten_r)): s += ''.join(strich(f'M{x0} {q}H{x1}', 2, INK, p) for q in (oben, u)) + strich(f'M{x1 - (16 if x1 < 500 else -16)} {oben}H{x1}V{u}H{x1 - (16 if x1 < 500 else -16)}', 2.2)
+    return s + strich(f'M392 {f(y)}H648', 2.2) + text(520, y - 9, 'Brustraum', 25)
+def zeile(p, q, y, t, l=356, r=684):
+    """ein Begriff in der Mitte, Linie zu beiden Personen"""
+    d = f'M{f(p[0])} {f(p[1])}L{l} {y}H{r}L{f(q[0])} {f(q[1])}'
+    return strich(d, 5.2, '#fff') + strich(d, 2.2) + ''.join(f'<circle cx="{f(x)}" cy="{f(z)}" r="4.5" fill="{INK}" stroke="#fff" stroke-width="1.5"/>' for x, z in (p, q)) + f'<g paint-order="stroke" stroke="#fff" stroke-width="5">{text(520, y - 9, t, 25)}</g>'

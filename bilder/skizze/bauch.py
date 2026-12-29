@@ -14,9 +14,7 @@ def person(ein):
     s += wirbelsaeule()
     d = kurve(zw, False); s += strich(d, 13) + strich(d, 8.4, '#c8433f')
     return s
-s = blatt(person(True), person(False))
-s += pfeil((132, 562), (132, 628), ROT) + pfeil((908, 628), (908, 562), ROT) + pfeil((238, 700), (304, 700), ROT) + pfeil((752, 700), (816, 700), ROT)
-for P in (((170, 400), (410, 330), (432, 330)), ((880, 400), (630, 330), (608, 330)), ((180, 516), (410, 480), (432, 480)), ((860, 478), (630, 480), (608, 480)), ((170, 640), (410, 620), (432, 620)), ((880, 640), (630, 620), (608, 620))): s += zeiger(*P)
-s += text(520, 338, 'Lunge') + text(520, 488, 'Zwerchfell') + text(520, 628, 'Bauchraum')
-s += unten(('Zwerchfell zieht sich zusammen,', 'der Bauch wölbt sich nach aussen.'), ('Zwerchfell entspannt sich,', 'der Bauch wird flacher.'))
-speichern(sys.argv[1], 1040, 920, s)
+s = blatt(person(True), person(False)) + brustraum(326, 516, 466, 420)
+s += pfeil((132, 562), (132, 628), ROT) + pfeil((908, 628), (908, 562), ROT) + pfeil((272, 730), (344, 730), ROT) + pfeil((720, 730), (792, 730), ROT)
+s += zeile((176, 410), (872, 404), 566, 'Lunge') + zeile((196, 518), (848, 484), 622, 'Zwerchfell') + zeile((192, 678), (872, 678), 678, 'Bauchraum')
+speichern(sys.argv[1], 1040, 836, s)
