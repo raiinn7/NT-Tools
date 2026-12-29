@@ -18,8 +18,8 @@ gebiet = fein(innen, True, 4); mk = fein(mark, True, 4)
 eng = [p for p in gebiet]
 s += f'<path d="{kurve(innen)}" fill="#fdf7e6" stroke="{INK}" stroke-width="2"/>'
 weite = lambda x, y: 14.5 + max(0, (y - 230)) * .015
-saat = [p for p in streuen(gebiet, weite) if p[1] < 640 and math.dist(p, (353, 262)) > 13] + [(347.5, 254.5), (358.5, 269.5)]
-Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z)]
+saat = [p for p in streuen(gebiet, weite) if p[1] < 640 and math.dist(p, (353, 262)) > 13]
+Z = [z for z in zellen(saat, gebiet, 2.5, 13) if not any(drin(p, mk) for p in z) and math.dist((sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z)), (353, 262)) > 15 and min(math.dist(p, (353, 262)) for p in z) > 7]
 i = ''.join(rund(z) for z in Z)
 s += f'<path d="{i}" fill="#c98b6e" stroke="{INK}" stroke-width="1.3"/>'
 # Knochenmark
@@ -33,7 +33,7 @@ s += rohr([(372, 440), (378, 500), (386, 570), (396, 618), (424, 636), (462, 634
 s += rohr([(640, 408), (631, 490), (622, 580), (612, 690), (606, 790)], 12, G, GD, 2.2)
 s += rohr([(618, 616), (608, 642), (576, 654), (540, 664), (502, 676)], 9, G, GD, 2)
 s += rohr([(487, 420), (490, 470), (499, 540), (500, 630), (502, 700), (508, 790)], 9, G, GD, 2)
-s += strich('M618 600L615 636', 9, G)                      # Abzweigungen ohne Naht
+s += strich('M621 596L614 640', 9.6, G)                      # Abzweigungen ohne Naht
 s += ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="3.4" fill="#f3a29f" stroke="{INK}" stroke-width="1.8" transform="rotate({a} {x} {y})"/>' for x, y, r, a in ((372, 437, 5.6, -7), (640, 405, 7.2, 6)))
 # Lupe
 LU = '#5d6f70'; cx, cy, r = 888, 180, 118

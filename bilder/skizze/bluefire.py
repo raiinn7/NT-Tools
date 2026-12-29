@@ -18,11 +18,12 @@ def stuetze(x, y, b=9):
     return q + strich(f'M{f(l(0)[0])} {y}L{f(l(1)[0])} {yb}M{f(r(0)[0])} {y}L{f(r(1)[0])} {yb}', 3.4, INK) + strich(f'M{f(l(0)[0])} {y}L{f(l(1)[0])} {yb}M{f(r(0)[0])} {y}L{f(r(1)[0])} {yb}', 1.6, '#c4d0d6')
 s += stuetze(103, 156) + stuetze(166, 50, 13) + stuetze(225, 168)
 s += ''.join(strich(d, 4.2) + strich(d, 2, '#c4d0d6') for d in ('M390 128L430 262', 'M280 128L240 262'))
-def gleis(P):
-    E = entlang(P, 1); r = lambda d: 'M' + 'L'.join(f'{f(x + math.sin(math.radians(a)) * d)} {f(y - math.cos(math.radians(a)) * d)}' for x, y, a in E[::3] + E[-1:])
+def gleis(E):
+    bu = 'style="stroke-linecap:butt"'; r = lambda d: 'M' + 'L'.join(f'{f(x + math.sin(math.radians(a)) * d)} {f(y - math.cos(math.radians(a)) * d)}' for x, y, a in E[::3] + E[-1:])
     q = ''.join(strich(f'M{f(x + math.sin(math.radians(a)) * 5)} {f(y - math.cos(math.radians(a)) * 5)}L{f(x - math.sin(math.radians(a)) * 5)} {f(y + math.cos(math.radians(a)) * 5)}', 1.8, '#24569b') for x, y, a in E[4::9])
-    return q + strich(r(5), 4.6) + strich(r(5), 2.8, '#4a90dc') + strich(r(-5), 6) + strich(r(-5), 4, '#2f74c4')
-s += gleis(loop) + gleis(auf)
+    return q + strich(r(5), 4.6, INK, bu) + strich(r(5), 2.8, '#4a90dc', bu) + strich(r(-5), 6, INK, bu) + strich(r(-5), 4, '#2f74c4', bu)
+G_ = entlang(auf + loop[1:], 1); t = min(range(len(G_)), key=lambda i: math.dist(G_[i][:2], (318, 84)))
+s += gleis(G_[t:]) + gleis(G_[:t + 1])
 # Zug in der Abfahrt
 E = entlang(auf, 1); i0 = min(range(len(E)), key=lambda i: math.dist(E[i][:2], (196, 74)))
 farb = ('#f0c04a', '#7bb8e8', '#9cc37a', '#f0a3a0')

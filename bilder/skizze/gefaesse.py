@@ -18,6 +18,6 @@ def gefaess(cx, cy, rx, ry, b, innen, dicke, farben, zellen, ring, wobble=0):
     return s + f'<clipPath id="{i}"><path d="{d}"/></clipPath><path d="{d}" fill="{farben[0]}"/><g clip-path="url(#{i})"><path d="{d}" transform="translate({f(ia * .3)} {f(-ib * .12)})" fill="{farben[1]}"/>' + ''.join(rote(x, y, r, .66, a, ring_) for x, y, r, a, ring_ in zellen) + f'</g><path d="{d}" fill="none" stroke="{INK}" stroke-width="2.4"/>'
 s = gefaess(228, 260, 134, 168, 196, (54, 68), 0, ('#c9484b', '#f0a09c'), [(204, 236, 26, 20, ROTE), (250, 270, 27, -26, ROTE), (208, 304, 24, 40, ROTE)], 6)
 s += gefaess(704, 266, 108, 146, 196, (76, 112), 0, ('#4f86c6', '#a9cdf0'), [(676, 214, 27, 16, BL_), (738, 246, 27, -32, BL_), (668, 296, 26, 44, BL_), (724, 334, 27, -8, BL_)], 1, 3)
-s += zeiger((262, 142), (440, 45)) + zeiger((690, 130), (570, 45))
+s += zeiger((262, 142), (440, 45)) + zeiger((696, 137), (570, 45))
 s += text(300, 474, 'Arterie', 30) + text(300, 508, 'dicke Wand mit vielen Muskeln', 21, fett=400) + text(790, 474, 'Vene', 30) + text(790, 508, 'dünne Wand mit wenig Muskeln', 21, fett=400) + text(505, 36, 'Muskeln in der Wand')
 speichern(sys.argv[1], 1040, 540, s)

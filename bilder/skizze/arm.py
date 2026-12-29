@@ -7,7 +7,7 @@ def arm(E, winkel, beuger, strecker, bd, sd):
     O = lambda P: [(E[0] + x, E[1] - v) for x, v in P]                                 # Oberarm: v nach oben
     s = ''
     # Haut
-    prof = [.3, .74, .95, 1, .78, .38]; boden = [0, 53, 51, 48, 43, 38]; hoch = [226, 192, 156, 118, 80, 50]
+    prof = [.3, .74, .95, 1, .78, .38]; boden = [0, 53, 51, 48, 44, 42.5]; hoch = [226, 192, 156, 118, 80, 50]
     vorne = [(66, 360), (65, 290), (63, 236)] + [(max(b, 24 + bd * p), v) for p, v, b in zip(prof[1:], hoch[1:], boden[1:])] + [(38, 24)]
     hinten = [(-76, 360), (-72, 290), (-68, 236)] + [(-max(b, 24 + sd * p), v) for p, v, b in zip(prof[1:], hoch[1:], boden[1:])] + [(-42.5, 18)]
     oberarm = kurve(O(hinten + [(-42, -6), (-32, -18), (0, -20), (30, -8)] + vorne[::-1]))
@@ -48,5 +48,5 @@ rot, ruhe, normal = (ROT, ROT_D, ROT_L), (RUHE, RUHE_D, RUHE_L), (MUSK, MUSK_D, 
 def pfeil(d, spitze):
     return strich(d, 13, '#0f8a4b', 'style="stroke-linecap:butt"') + f'<path d="{spitze}" fill="#0f8a4b"/>'
 ablegen('arm1', 640, 420, arm((148, 318), -39, rot, ruhe, 66, 26) + pfeil('M524 362A345 345 0 0 0 491 175', 'M478 146L509 169L477 184Z'))
-ablegen('arm2', 620, 500, arm((122, 282), 23, ruhe, rot, 28, 58) + pfeil('M445 139A350 350 0 0 1 474 305', 'M473 334L458 300L491 301Z'))
+ablegen('arm2', 620, 500, arm((122, 291), 23, ruhe, rot, 28, 58) + pfeil('M445 139A350 350 0 0 1 474 305', 'M473 334L458 300L491 301Z'))
 ablegen('arm_b', 820, 420, arm((345, 300), -9, normal, normal, 48, 46) + zeiger([(390, 170), (500, 110), (570, 110)]) + zeiger([(302, 170), (210, 110), (140, 110)]))

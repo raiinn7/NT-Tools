@@ -12,7 +12,6 @@ def person(ein):
     s += form(kurve(zw + ([(226, 604), (212, 650), (209, 700), (203, 744)] if ein else [(210, 616), (209, 656), (208, 700), (203, 744)]) + [(190, 776), (150, 782), (114, 766), (100, 740), (110, 706), (128, 672), (131, 636), (130, 598), (118, 578)]), '#f8cfb9', '#e5a98c', -8, -6, 2.5)
     lunge = [(150, 322), (128, 334), (114, 362), (104, 412), (102, 470), (104, 520)] + zw + ([(247, 510), (243, 460), (230, 412), (208, 368), (180, 334)] if ein else [(213, 530), (212, 480), (206, 420), (192, 366), (174, 334)])
     s += atemwege() + form(kurve(lunge), BL, BD, -8, -6, 2.6)
-    d = kurve(zw, False); s += strich(d, 11.5) + strich(d, 7.2, '#d98a80')   # Zwerchfell, hinter den Rippen
     # Muskeln zwischen den Rippen: kräftig rot = zusammengezogen, blass = entspannt
     hell, faser = ('#dd4a48', '#9c2a2c') if ein else ('#f4b9ab', '#c9796d')
     for a, b in zip(R, R[1:]):
@@ -22,10 +21,10 @@ def person(ein):
     # Brustbein
     br = [r[-1] for r in R[:7]]; s += strich(kurve([(br[0][0] - 6, br[0][1] - 16)] + br, False), 13.6) + strich(kurve([(br[0][0] - 6, br[0][1] - 16)] + br, False), 9, KN)
     for r in R: d = kurve(r, False); s += strich(d, 12.5) + strich(d, 8.2, KD) + strich(kurve([(x - .5, y - 1.2) for x, y in r], False), 5, KN)
-    return s + wirbelsaeule()
+    d = kurve(zw, False); return s + wirbelsaeule() + strich(d, 11.5) + strich(d, 7.2, '#d98a80')   # Zwerchfell
 s = blatt(person(True), person(False))
 s += pfeil((306, 476), (306, 392), ROT) + pfeil((734, 392), (734, 476), ROT)
-r1, r2 = rippe(True, 2), rippe(False, 2); m1 = [rippe(True, i)[3] for i in (5, 6)]; m2 = [rippe(False, i)[3] for i in (5, 6)]
+r1, r2 = rippe(True, 2), rippe(False, 2); m1 = [rippe(True, i)[3] for i in (5, 6)]; m2 = [rippe(False, i)[3] for i in (4, 5)]
 mitte = lambda P: ((P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); sp = lambda p: (1040 - p[0], p[1])
 for P in (((152, 346), (410, 300), (432, 300)), ((888, 346), (630, 300), (608, 300)), (r1[3], (410, 400), (432, 400)), (sp(r2[3]), (630, 400), (608, 400)), (mitte(m1), (410, 510), (432, 510)), (sp(mitte(m2)), (630, 510), (608, 510))): s += zeiger(*P)
 s += text(520, 308, 'Lunge') + text(520, 408, 'Rippen') + text(520, 500, 'Zwischenrippen-', 22) + text(520, 528, 'Muskulatur', 22)

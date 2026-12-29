@@ -31,7 +31,7 @@ misch = lambda A, B, t: '#' + ''.join('%02x' % round(int(A[i:i + 2], 16) * (1 - 
 def farbe(t):
     A, B, C = ROTE, ('#b97fc4', '#8c539c', '#a267b0'), ('#7fa9e0', '#4a78bd', '#5f8dd0')
     return tuple(misch(a, b, t * 2) if t < .5 else misch(b, c, t * 2 - 1) for a, b, c in zip(A, B, C))
-for i in range(13): x = 32 + i * 83; s += rote(x, my(x) + (-20, 16, -8, 24)[i % 4], 30, .64, (24, -16, 52, 8, -34)[i % 5], farbe(i / 12))
+for i in range(13): x = 32 + i * 83; s += rote(x, my(x) + (-34 if i == 11 else (-20, 16, -8, 24)[i % 4]), 30, .64, (24, -16, 52, 8, -34)[i % 5], farbe(i / 12))
 s += ''.join(plaettchen(x, my(x) + d, 11, i) for i, (x, d) in enumerate(((72, 38), (196, -40), (292, 42), (478, -44), (610, 40), (700, -42), (872, 42), (1010, -36))))
 def schild(x, y, t, b, c): return f'<rect x="{x - b / 2}" y="{y - 20}" width="{b}" height="40" rx="9" fill="#fff" stroke="{c}" stroke-width="2.8"/>' + text(x, y + 8, t, 24)
 R, G, B, O = '#d9303f', '#4f8f2a', '#2d6fb4', '#d98a1a'

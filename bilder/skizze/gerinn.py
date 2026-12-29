@@ -13,9 +13,9 @@ def feld(X, i):
         g += ''.join(strich(f'M{x} {y}q8 -5 16 0', 1.6, '#dba98c') for x, y in ((160, a + 34), (184, a + 62), (166, a + 98), (188, a + 128), (162, a + 164), (182, a + 196)) if y < b - 12)
     # Blutplasma
     lum = [(x, y) for x, y in li] + ([(138, 470)] if 0 else []) + re_[::-1]
-    d = kurve(li, False) + 'L' + kurve(re_[::-1], False)[1:] + ('L240 226C256 220 262 204 256 188C250 168 244 158 226 156L138 152' if i == 1 else 'L138 152') + 'L138 -10Z'
+    d = kurve(li, False) + 'L' + kurve(re_[::-1], False)[1:] + ('L232 229C254 222 262 204 256 188C250 168 246 156 232 151L138 152' if i == 1 else 'L138 152') + 'L138 -10Z'
     g += f'<path d="{d}" fill="{PL}"/>' + strich(kurve(v(li, 8), False), 14, PLD, 'style="stroke-linecap:butt"')
-    if i == 1: g += strich('M240 226C256 220 262 204 256 188C250 168 244 158 226 156', 2.4) + f'<path d="M262 214C262 206 268 202 270 194C274 204 278 208 276 216C274 222 264 222 262 214Z" fill="{PL}" stroke="{INK}" stroke-width="2"/>'
+    if i == 1: g += strich('M232 228C254 222 262 204 256 188C250 168 246 156 232 152', 2.6) + f'<path d="M262 214C262 206 268 202 270 194C274 204 278 208 276 216C274 222 264 222 262 214Z" fill="{PL}" stroke="{INK}" stroke-width="2"/>'
     # Gefässwände: rosa Zellschicht, aussen rot
     for P, k in ((li, -1), (ro, 1), (re_, 1)):
         for d_, c in ((k * 13, '#e8706e'), (0, '#fbe3dc')):
