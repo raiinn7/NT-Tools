@@ -11,6 +11,7 @@ Die Websites laufen auf Vercel und werden von einer Schweizer Oberstufenklasse b
 - Klassenstufen heissen «1./2./3. Oberstufe», nicht «7./8./9. Klasse».
 - Farben: Mathe blau, NT grün, Lernarena rot-orange.
 - Bilder zum Beschriften: Markierpunkte ganz am äusseren Ende der Beschriftungslinie, nicht auf dem Objekt.
+- Bilder überarbeiten, die schon Beschriftungen haben: immer genau die gleichen Texte wie im ursprünglichen Bild verwenden, und jede Beschriftungslinie zeigt auf die identische Stelle. Nichts umbenennen, weglassen oder dazuschreiben, auch keine Sätze unter dem Bild. Wirkt eine Beschriftung fachlich falsch: nicht still ändern, sondern melden.
 - Nie Passwörter oder Schlüssel in den Code schreiben. Sie stehen in den Vercel-Umgebungsvariablen.
 
 ## Schlanker Ablauf
