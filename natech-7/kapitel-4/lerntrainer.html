@@ -19,9 +19,8 @@ button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 1
 .btn{background:var(--brand);color:#fff}
 .btn:hover{filter:brightness(1.1)}
 .btn.light{background:#fff;color:var(--brand);border:2px solid var(--brand)}
-.weiterz{display:flex;gap:8px;flex-wrap:wrap}.anbtns .weiterz,.actions .weiterz{flex:1 0 100%;order:9}.actions .weiterz{justify-content:inherit}@media (max-width:640px){.anbtns .weiterz,.actions .weiterz{order:0}}
 .lv.angef,.lv.learn.angef{background:#e3edfb;box-shadow:inset 0 0 0 2px var(--sel)}.lv.angef:hover,.lv.learn.angef:hover{background:#d2e2f8}.lv.angef .n{background:var(--sel)}.lv.learn.angef .n{background:none}.btn.angef{background:#e3edfb;color:var(--sel);border-color:var(--sel)}.angefw{display:inline-block;background:var(--sel);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
-.cat .weiterz{margin-top:6px}.cat .weiterz .btn{flex:1 1 auto;padding:8px 6px;font-size:14px;white-space:nowrap}.runde header a:not([target]){display:none}
+.runde header a:not([target]){display:none}
 .btn.ghost{background:rgba(255,255,255,.15);color:#fff}
 .btn:disabled{opacity:.45;cursor:default;filter:none}
 h2{margin:6px 0 4px;font-size:24px}
@@ -234,6 +233,7 @@ html{scroll-padding-bottom:84px}
 dialog.frage{border:none;border-radius:16px;padding:24px;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 dialog.frage::backdrop{background:rgba(10,20,25,.55)}dialog.frage h2{margin:0 0 6px;font-size:22px}dialog.frage p{margin:0 0 18px}
 dialog.frage div{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+dialog.wahl{width:min(360px,calc(100vw - 32px))}dialog.wahl h2{padding-right:36px;font-size:20px}dialog.wahl p{color:var(--muted);font-size:15px}dialog.wahl div{flex-direction:column}dialog.wahl .zu{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;background:none;color:var(--muted);font-size:20px}dialog.wahl .zu:hover{background:var(--brand-2)}
 </style>
 <header>
   <div><h1>🚴 NT Lerntrainer</h1><div class="sub">NaTech 7 · Kapitel 4 – Bewegung erkunden</div></div>
@@ -1033,17 +1033,23 @@ const sichern = () => { const a = abgleich(); if (a === 'voraus') return home();
 const angefangen = rid => { const x = pruefeRunde(rid); return !!x && x.r.per.length > 0; };
 const ANGEF = ' <span class="angefw">angefangen</span>';
 const anKnopf = (rid, name) => angefangen(rid) ? `<button class="btn light angef" data-an="${rid}">${name}${ANGEF}</button>` : '';
-// Angefangene Runde angetippt: erst jetzt «Weiter bei Frage …» und «Neu starten» zeigen; nochmals antippen schliesst wieder
-function wahl(b, rid, e) { if (e && e.detail > 1) return; const offen = b.nextElementSibling && b.nextElementSibling.matches('.weiterz');
-  app.querySelectorAll('.weiterz').forEach(w => w.remove()); app.querySelectorAll('[aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); if (offen) return;
-  const html = weiterHTML(rid); if (!html) return b.dataset.learn ? learn(b.dataset.learn) : oeffne(rid); // in einem anderen Tab schon abgeschlossen
-  b.insertAdjacentHTML('afterend', html); b.setAttribute('aria-expanded', 'true'); const w = b.nextElementSibling;
-  if (b.dataset.learn) { w.insertAdjacentHTML('beforeend', '<button class="btn light">📖 Zum Lernteil</button>'); w.lastElementChild.onclick = () => learn(b.dataset.learn); }
-  weiterKlick(); sperre(); w.scrollIntoView({ block: 'nearest' }); } // sperre: Der zweite Klick eines Doppelklicks trifft keinen der neuen Knöpfe
+// Angefangene Runde angetippt: kleines Pop-up mit «Weiter bei Frage …» und «Neu starten»
+let wahlZu = null; // schliesst das offene Pop-up; art: 'zurueck' = Zurück-Taste, 'weiter' = es folgt eine andere Ansicht
+function wahl(b, rid, e) { if (wahlZu || e && e.detail > 1) return; const x = pruefeRunde(rid), n = x ? x.r.per.length : 0, lern = b.dataset.learn;
+  if (!n) return lern ? learn(lern) : oeffne(rid); // in einem anderen Tab schon abgeschlossen
+  const c = CATS.find(c => rid.startsWith(c.id) && /^(_quiz|\d)$/.test(rid.slice(c.id.length))), li = +rid.slice(-1), start = homeBtn.style.display === 'none', ab = performance.now() + 500;
+  const d = document.createElement('dialog'); d.className = 'frage wahl'; d.setAttribute('aria-labelledby', 'wahlT');
+  d.innerHTML = `<button class="zu" aria-label="Schliessen">✕</button><h2 id="wahlT">${!c ? 'Standortbestimmung' : rid.endsWith('_quiz') ? 'Verständnisfragen' : `Stufe ${li + 1}: ${c.levels[li].t}`}</h2><p>${c ? c.title : 'Schon angefangen'}</p><div><button class="btn" id="wahlW" autofocus>${n < x.tasks.length ? 'Weiter bei Frage ' + (n + 1) : 'Zum Ergebnis'}</button><button class="btn light" id="wahlN">Neu starten</button>${lern ? '<button class="btn light" id="wahlL">📖 Zum Lernteil</button>' : ''}</div>`;
+  wahlZu = art => { wahlZu = null; d.close(); d.remove(); if (art === 'zurueck') { if (!start) merken(); } else if (art !== 'weiter' && start) abbauen(); };
+  const dann = fn => () => { wahlZu('weiter'); fn(); };
+  d.querySelector('.zu').onclick = () => wahlZu(); d.querySelector('#wahlW').onclick = dann(() => oeffne(rid)); d.querySelector('#wahlN').onclick = dann(() => oeffne(rid, true)); if (lern) d.querySelector('#wahlL').onclick = dann(() => learn(lern));
+  d.addEventListener('click', e => { if (performance.now() < ab) { e.stopPropagation(); e.preventDefault(); } }, true); // Der zweite Klick eines Doppelklicks löst nichts aus
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && wahlZu && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) wahlZu(); }); // daneben geklickt
+  d.oncancel = e => { e.preventDefault(); if (wahlZu) wahlZu(); }; d.onclose = () => { if (d.isConnected && wahlZu) wahlZu(); };
+  merken(); document.body.appendChild(d); d.showModal(); }
 const oderWahl = (b, rid, fn) => b.onclick = e => angefangen(rid) ? wahl(b, rid, e) : fn();
-const weiterHTML = rid => { const x = pruefeRunde(rid), n = x ? x.r.per.length : 0; return n ? '<div class="weiterz"><button class="btn" data-weiter="' + rid + '">' + (n < x.tasks.length ? 'Weiter bei Frage ' + (n + 1) : 'Zum Ergebnis') + '</button><button class="btn light" data-neu="' + rid + '">Neu starten</button></div>' : ''; };
 const oeffne = (rid, neu) => { stopReading(); if (rid === 'analysis') return neu ? analysisSetup(true) : runAnalysis(); if (rid.endsWith('_quiz')) return runQuiz(rid.slice(0, -5), neu); start(rid.slice(0, -1), +rid.slice(-1), neu); };
-const weiterKlick = () => { app.querySelectorAll('[data-weiter],[data-neu]').forEach(b => b.onclick = () => oeffne(b.dataset.weiter || b.dataset.neu, !!b.dataset.neu)); app.querySelectorAll('.btn[data-an]').forEach(b => b.onclick = e => wahl(b, b.dataset.an, e)); };
+const weiterKlick = () => app.querySelectorAll('.btn[data-an]').forEach(b => b.onclick = e => wahl(b, b.dataset.an, e));
 addEventListener('storage', e => { if (runde) { if (e.key === runde.key && abgleich() === 'voraus') home(); } else if (homeBtn.style.display === 'none' && String(e.key).startsWith(LSKEY)) { const y = scrollY; home(); scrollTo(0, y); } });
 addEventListener('pageshow', e => { if (e.persisted && runde && abgleich() === 'voraus') home(); });
 function rundeStart() { laeuft = true; unterseite = false; bilanz = null; document.body.classList.add('runde'); merken(); }
@@ -1053,7 +1059,7 @@ function frageVerlassen(ja) { if (document.querySelector('dialog.frage')) return
   const zu = () => { d.close(); d.remove(); }, bleiben = () => { zu(); merken(); };
   d.querySelector('#bleib').onclick = bleiben; d.oncancel = e => { e.preventDefault(); bleiben(); }; d.querySelector('#weg').onclick = () => { zu(); ja(); };
   document.body.appendChild(d); d.showModal(); }
-addEventListener('popstate', () => { if (stillZurueck) { stillZurueck = false; if (laeuft || unterseite) merken(); return; } if (inRunde()) return;
+addEventListener('popstate', () => { if (stillZurueck) { stillZurueck = false; if (laeuft || unterseite || wahlZu) merken(); return; } if (inRunde()) return; if (wahlZu) return wahlZu('zurueck');
   if (laeuft) return sicher() ? home() : frageVerlassen(home); if (bilanz) { const b = bilanz; merken(); return b(); } home(); });
 addEventListener('beforeunload', e => { if (laeuft && document.querySelector('dialog.frage')) { e.preventDefault(); e.returnValue = ''; } }); // nochmals «Zurück», während die Frage offen ist
 homeBtn.onclick = () => laeuft && !sicher() ? frageVerlassen(home) : home();
@@ -1077,7 +1083,7 @@ function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
   if (li === 3 && (st[cid + '2'] || 0) < UNLOCK) return 'Schalte frei: Stufe 3 mit mind. 70 % (★★)';
   return ''; }
 let kopfT = 0; const kopfSperre = () => { const h = document.querySelector('header'); h.style.pointerEvents = 'none'; clearTimeout(kopfT); kopfT = setTimeout(() => { h.style.pointerEvents = ''; }, 600); }; // Doppelklick auf «Übersicht» trifft nicht «Alle Themen»
-function home() { unterseite = false; sperre(); kopfSperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
+function home() { if (wahlZu) wahlZu('weiter'); unterseite = false; sperre(); kopfSperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
   const lsBtn = `<button class="btn light" id="ls">📄 Mein Lernstand</button>`;
   const banner = an ? `<div class="anbanner"><div><b>🎯 Deine Standortbestimmung vom ${an.date}</b><br>${an.rec.length ? 'Vorschlag: Beginne mit ' + an.rec.map(id => '<b>' + CATS.find(c => c.id === id).title + '</b>').join(', ') + '. Diese Themen sind unten mit ⭐ markiert.' : 'Du warst überall sehr gut – super!'}</div><div class="anbtns">${anKnopf('analysis', 'Standortbestimmung') || '<button class="btn light" id="an">Nochmals testen</button>'}${lsBtn}</div></div>`
     : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst je nach Anzahl Themen 10 bis 40 Aufgaben. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns">${anKnopf('analysis', 'Standortbestimmung') || '<button class="btn" id="an">Standortbestimmung starten →</button>'}${lsBtn}</div></div>`;
