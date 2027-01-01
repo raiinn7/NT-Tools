@@ -315,7 +315,7 @@ function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; b
 const pc = (v, max) => (v / max * 100) + '%';
 const LP = /(^|\/)lehrperson\//.test(location.pathname), LSKEY = (LP ? 'lp_' : '') + 'ntLerntrainerV1'; // Lehrerversion unter /lehrperson/: alle Stufen offen
 if (LP) { lockInfo = () => ''; addEventListener('DOMContentLoaded', () => { const titel = document.querySelector('header h1'); if (titel) titel.insertAdjacentHTML('afterend', '<div style="display:inline-block;margin-top:6px;background:#fff3bf;color:#7a5b00;border:1px solid #ffe066;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px">👩‍🏫 Lehrerversion – alle Stufen freigeschaltet</div>'); }); }
-const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} }, get() { try { return JSON.parse(localStorage.getItem(LSKEY) || '{}'); } catch (e) { return {}; } },
+const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} }, get() { try { return JSON.parse(localStorage.getItem(LSKEY) || '{}') || {}; } catch (e) { return {}; } },
   set(k, v) { try { const s = store.get(); if (!s[k] || v > s[k]) { s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } } catch (e) {} } };
 const starsFor = p => p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
 const starHTML = n => '<span class="stars">' + [0,1,2].map(i => i < n ? '★' : '<span class="off">★</span>').join('') + '</span>';
@@ -1020,19 +1020,20 @@ const rKey = rid => LSKEY + '_runde_' + rid, roh = key => { try { return JSON.pa
 const schreibe = (key, r, behalten) => { const s = JSON.stringify(r); try { localStorage.setItem(key, s); if (localStorage.getItem(key) === s) return true; } catch (e) {} if (!behalten) weg(key); return false; };
 // Gespeicherte Runde: v 1 = läuft noch, v 2 = fertig und gezählt, aber es gibt noch Fehler zu verbessern (ok = Nummern der schon verbesserten)
 const offene = r => r.per.flatMap((x, i) => x[0] < x[1] && !(Array.isArray(r.ok) && r.ok.includes(i)) ? [i] : []);
-const gezaehlt = (rid, id) => store.get()[rid + '_z'] === id;
+const letzte = (s, rid) => Array.isArray(s[rid + '_z']) ? s[rid + '_z'] : []; // Kennungen der zuletzt gezählten Runden
+const gezaehlt = (rid, id) => letzte(store.get(), rid).includes(id);
 // Zählt eine Runde genau einmal (Kennung in _z, im gleichen Schreibvorgang) und behält sie, solange Fehler offen sind
-function abschluss(rid, x, platz) { const { r, tasks } = x, key = rKey(rid), pts = r.per.reduce((a, y) => a + y[0], 0), total = tasks.reduce((a, t) => a + t.max, 0), stufe = rid !== 'analysis' && !rid.endsWith('_quiz'), s = store.get(), neu = s[rid + '_z'] !== r.id;
+function abschluss(rid, x, platz) { const { r, tasks } = x, key = rKey(rid), pts = r.per.reduce((a, y) => a + y[0], 0), total = tasks.reduce((a, t) => a + t.max, 0), stufe = rid !== 'analysis' && !rid.endsWith('_quiz'), s = store.get(), neu = !letzte(s, rid).includes(r.id);
   if (rid === 'analysis') { if (neu) s.analysis = Object.assign({ date: today() }, auswertung(r.per, tasks)); }
   else if (!stufe) { if (pts >= QUIZ_PASS) s[rid] = 1; }
   else { const pr = Math.round(pts / total * 100); if (!s[rid] || pr > s[rid]) s[rid] = pr;
     if (neu) { s[rid + '_n'] = (s[rid + '_n'] || 0) + 1; s[rid + '_t'] = (s[rid + '_t'] || 0) + tasks.length; s[rid.slice(0, -1) + '_last'] = today(); } }
-  s[rid + '_z'] = r.id; r.ok = []; try { localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} if (platz && !gezaehlt(rid, r.id)) return; // Speicher voll: Runde bleibt liegen und wird später gezählt
+  if (neu) s[rid + '_z'] = [...letzte(s, rid), r.id].slice(-8); r.ok = []; try { localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} if (platz && !gezaehlt(rid, r.id)) return; // Speicher voll: Runde bleibt liegen und wird später gezählt
   const d = platz ? roh(key) : null; r.v = 2; r.ok = d && d.id === r.id && Array.isArray(d.ok) ? d.ok : [];
   if (platz) { if (stufe && offene(r).length) schreibe(key, r, true); else weg(key); } }
 // Runden, bei denen alles beantwortet ist, die aber vor dem Ergebnis verlassen wurden
 const nachholen = () => ['analysis', ...CATS.flatMap(c => [...(c.learn ? [c.id + '_quiz'] : []), ...c.levels.map((_, i) => c.id + i)])].forEach(rid => { const d = roh(rKey(rid)); if (!d || d.v !== 1 || !Array.isArray(d.per) || !d.per.length) return; const x = pruefeRunde(rid); if (x && x.r.per.length === x.tasks.length) abschluss(rid, x, true); });
-function pruefeRunde(rid) { const r = roh(rKey(rid)); if (!r) return null;
+function pruefeRunde(rid) { const r = roh(rKey(rid)); if (!r) return null; if (!Array.isArray(r.ok)) r.ok = [];
   try { const tasks = mitStart(r.s, () => zieheRunde(rid, r.e, r.per.length));
     if ((r.v === 1 || r.v === 2 && r.per.length === tasks.length && offene(r).length) && r.id && r.h === abdruck(tasks) && r.per.length <= tasks.length && r.per.every((x, i) => x[1] === tasks[i].max && Number.isInteger(x[0]) && x[0] >= 0 && x[0] <= x[1])) return { r, tasks };
   } catch (e) {} weg(rKey(rid)); return null; }
@@ -1042,7 +1043,7 @@ function oeffneRunde(rid, e) { let x = pruefeRunde(rid); if (x && rid === 'analy
 const abgleich = () => { if (!runde.fest) return 'weg'; const d = roh(runde.key); if (!d || d.id !== runde.r.id) { if (gezaehlt(runde.rid, runde.r.id)) return 'voraus'; runde.fest = false; return 'weg'; } // voraus: in einem anderen Tab weiter oder schon fertig
   return d.per.length > runde.n ? 'voraus' : 'gleich'; };
 const sicher = () => !!runde && abgleich() !== 'weg';
-const sichern = () => { const a = abgleich(); if (a === 'voraus') return home(); if (a === 'gleich') { const d = roh(runde.key); if (d.v === 2) { runde.r.v = 2; runde.r.ok = d.ok; } /* in einem anderen Tab schon gezählt */ runde.fest = schreibe(runde.key, runde.r); runde.n = runde.r.per.length; } };
+const sichern = () => { const a = abgleich(); if (a === 'voraus') return home(); if (a === 'gleich') { const d = roh(runde.key); if (d.v === 2) { runde.r.v = 2; runde.r.ok = Array.isArray(d.ok) ? d.ok : []; } /* in einem anderen Tab schon gezählt */ runde.fest = schreibe(runde.key, runde.r); runde.n = runde.r.per.length; } };
 const zustand = rid => { const x = pruefeRunde(rid); return !x || !x.r.per.length ? '' : x.r.v === 2 ? 'fehl' : 'angef'; }; // blau: angefangen; rot: fertig, aber noch Fehler zu verbessern
 const VL = { '': '', angef: '<span class="vl"> angefangen</span>', fehl: '<span class="vl"> noch Fehler zu verbessern</span>' }; // nur für Vorleseprogramme
 const anKnopf = (rid, name) => zustand(rid) ? `<button class="btn light angef" data-an="${rid}">${name}${VL.angef}</button>` : '';
@@ -1109,7 +1110,7 @@ function start(cid, li) { const cat = CATS.find(c => c.id === cid); const lvl = 
   const zeige = (per, tasks, r) => { rundenId = r.id; pts = per.reduce((a, x) => a + x[0], 0); total = tasks.reduce((a, t) => a + t.max, 0);
     wrong = per.flatMap((x, i) => x[0] < x[1] ? [{ task: tasks[i], label: x[2] || 'Aufgabe', i, nr: i + 1, pts: x[0], max: x[1], fixed: r.ok.includes(i) }] : []); summary(); };
   const verbessert = (w, ja) => { w.fixed = ja; const key = rKey(cid + li), d = roh(key); if (!d || d.id !== rundenId || d.v !== 2) return; // die Runde wurde inzwischen ersetzt
-    const ok = (d.ok || []).filter(i => i !== w.i); if (ja) ok.push(w.i); d.ok = ok; if (!schreibe(key, d, true) && !offene(d).length) weg(key); }; // ist nichts mehr offen, räumt pruefeRunde() sie weg
+    const ok = (Array.isArray(d.ok) ? d.ok : []).filter(i => i !== w.i); if (ja) ok.push(w.i); d.ok = ok; if (!schreibe(key, d, true) && !offene(d).length) weg(key); }; // ist nichts mehr offen, räumt pruefeRunde() sie weg
   const summary = () => { sperre(); rundeEnde(); const pr = p(); const s = starsFor(pr);
     const msg = pr === 100 ? 'Perfekt! Du kannst alles.' : pr >= 90 ? 'Super gemacht!' : pr >= 70 ? 'Gut! Noch ein bisschen üben.' : pr >= 50 ? 'Du bist auf dem Weg. Übe weiter!' : 'Übe diese Stufe noch einmal.';
     const nextLvl = li < 2 && !lockInfo(cid, li + 1, store.get()) && pr >= 70 ? `<button class="btn${wrong.some(w => !w.fixed) ? ' light' : ''}" id="nl">Weiter zu Stufe ${li + 2} →</button>` : '';
