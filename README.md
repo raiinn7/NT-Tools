@@ -3,13 +3,13 @@
 Lern- und Übungstools für Natur und Technik, gegliedert nach Lehrmittel und Kapitel.
 
 ```
-index.html            Startseite: NaTech 7, 8, 9
-natech-7/             NaTech 7 (1. Oberstufe)
+index.html            Startseite: 1. bis 3. Oberstufe
+natech-7/             1. Oberstufe
   kapitel-1/          Naturwissenschaften erkunden – NT Lerntrainer
   kapitel-2/          Den Körper analysieren – NT Lerntrainer
   kapitel-3/ … 5/
-natech-8/             NaTech 8 (2. Oberstufe)
-natech-9/             NaTech 9 (3. Oberstufe)
+natech-8/             2. Oberstufe
+natech-9/             3. Oberstufe
 ```
 
 Die Lernspiele (Quiz Live, Memory) sind im eigenen Repository «Lernspiele».
