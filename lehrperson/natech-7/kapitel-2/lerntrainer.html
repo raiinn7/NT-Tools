@@ -19,9 +19,8 @@ button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 1
 .btn{background:var(--brand);color:#fff}
 .btn:hover{filter:brightness(1.1)}
 .btn.light{background:#fff;color:var(--brand);border:2px solid var(--brand)}
-.weiterz{display:flex;gap:8px;flex-wrap:wrap}.anbtns .weiterz,.actions .weiterz{flex:1 0 100%;order:9}.actions .weiterz{justify-content:inherit}@media (max-width:640px){.anbtns .weiterz,.actions .weiterz{order:0}}
 .lv.angef,.lv.learn.angef{background:#e3edfb;box-shadow:inset 0 0 0 2px var(--sel)}.lv.angef:hover,.lv.learn.angef:hover{background:#d2e2f8}.lv.angef .n{background:var(--sel)}.lv.learn.angef .n{background:none}.btn.angef{background:#e3edfb;color:var(--sel);border-color:var(--sel)}.angefw{display:inline-block;background:var(--sel);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
-.cat .weiterz{margin-top:6px}.cat .weiterz .btn{flex:1 1 auto;padding:8px 6px;font-size:14px;white-space:nowrap}.runde header a:not([target]){display:none}
+.runde header a:not([target]){display:none}
 .btn.ghost{background:rgba(255,255,255,.15);color:#fff}
 .btn:disabled{opacity:.45;cursor:default;filter:none}
 h2{margin:6px 0 4px;font-size:24px}
@@ -234,6 +233,7 @@ html{scroll-padding-bottom:84px}
 dialog.frage{border:none;border-radius:16px;padding:24px;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 dialog.frage::backdrop{background:rgba(10,20,25,.55)}dialog.frage h2{margin:0 0 6px;font-size:22px}dialog.frage p{margin:0 0 18px}
 dialog.frage div{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+dialog.wahl{width:min(360px,calc(100vw - 32px))}dialog.wahl h2{padding-right:36px;font-size:20px}dialog.wahl p{color:var(--muted);font-size:15px}dialog.wahl div{flex-direction:column}dialog.wahl .zu{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;background:none;color:var(--muted);font-size:20px}dialog.wahl .zu:hover{background:var(--brand-2)}
 </style>
 <header>
   <div><h1>🫀 NT Lerntrainer</h1><div class="sub">NaTech 7 · Kapitel 2 – Den Körper analysieren</div></div>
@@ -1157,7 +1157,7 @@ function pickMix(groups, k) { const g = groups.map(x => shuffle(x)).filter(x => 
   while (out.length < k && g.some(x => x.length)) { const grp = g[i % g.length]; if (grp.length) out.push(grp.shift()); i++; } return out; }
 function analysisTasks(sel) { const cats = CATS.filter(c => !sel || sel.includes(c.id)); const k = perTopic(cats.length);
   return shuffle(cats.flatMap(c => c.an(k).map(t => ({ cid: c.id, t })))); }
-function analysisSetup(neu) { homeBtn.style.display = ''; stopReading(); const st = store.get(); const prev = st.an_sel || CATS.map(c => c.id);
+function analysisSetup(neu) { unter(); homeBtn.style.display = ''; stopReading(); const st = store.get(); const prev = st.an_sel || CATS.map(c => c.id);
   app.innerHTML = `<div class="panel"><h2>🎯 Standortbestimmung</h2><p class="lead">Wähle die Themen aus, die ihr im Unterricht schon behandelt habt.</p>
     <div class="ansel">${CATS.map(c => `<label class="anopt"><input type="checkbox" value="${c.id}" ${prev.includes(c.id) ? 'checked' : ''}><span>${c.icon} ${c.title}</span></label>`).join('')}</div>
     <div class="actions" style="justify-content:flex-start;margin-top:0"><button class="btn light" id="all">Alle wählen</button><button class="btn light" id="none">Keine</button></div>
@@ -1252,7 +1252,7 @@ const EXPL = {
     { q: 'Welche Aufgaben hat die <b>Leber</b> bei der Stoffabgabe?', a: 'Die Leber macht Gifte, Drogen und Alkohol unschädlich und baut defekte Zellen ab. Die Abbaustoffe gibt sie an die Nieren oder an den Darm weiter. Ausserdem stellt sie Gallensaft her.', need: 2, p: [P('Sie macht Gifte, Drogen und Alkohol unschädlich.', 'gift|alkohol|droge'), P('Sie baut defekte Zellen ab.', 'zelle'), P('Sie gibt Abbaustoffe an Nieren oder Darm weiter.', 'niere|darm'), P('Sie stellt Gallensaft her.', 'galle')] } ] };
 CATS.forEach(c => c.levels.push({ t: 'Erklären', d: 'In eigenen Worten erklären und mit der Musterlösung vergleichen.', make: () => pick(EXPL[c.id], 3).map(taskExplain) }));
 
-function learn(cid) { const cat = CATS.find(c => c.id === cid); homeBtn.style.display = ''; stopReading(); const passed = store.get()[cid + '_quiz'];
+function learn(cid) { unter(); const cat = CATS.find(c => c.id === cid); homeBtn.style.display = ''; stopReading(); const passed = store.get()[cid + '_quiz'];
   app.innerHTML = `<div class="panel learnp">${canSpeak ? '<div class="readall"><button class="say big" id="all" data-lbl="▶ Alles vorlesen">▶ Alles vorlesen</button><span class="hint" style="margin:0">Das Wort, das gerade vorgelesen wird, ist gelb markiert.</span></div>' : '<p class="hint">Vorlesen funktioniert in diesem Browser leider nicht.</p>'}${LEARN[cid]()}
     <div class="quizbox">${passed ? '✅ Du hast die Verständnisfragen schon geschafft. Du kannst üben oder die Fragen nochmals machen.' : '🔒 Bevor du üben kannst, beantwortest du <b>6 Verständnisfragen</b>. Du brauchst mindestens 5 richtige Antworten.'}</div>
     <div class="actions"><button class="btn light" id="hm">Zur Übersicht</button>${passed ? (anKnopf(cid + '_quiz', 'Verständnisfragen') || '<button class="btn light" id="qz">Verständnisfragen nochmals</button>') + '<button class="btn" id="go">Üben: Stufe 1 →</button>' : anKnopf(cid + '_quiz', 'Verständnisfragen') || '<button class="btn" id="qz">Verständnisfragen starten →</button>'}</div></div>`;
@@ -1289,7 +1289,7 @@ function runAnalysis(sel, neu) {
     $('#hm').onclick = home; }); }
 /* ---------- Mein Lernstand (zum Speichern als PDF) ---------- */
 const today = () => { const d = new Date(); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
-function lernstand() { homeBtn.style.display = ''; stopReading(); const st = store.get(); let name = ''; try { name = localStorage.getItem('ntName') || ''; } catch (e) {}
+function lernstand() { unter(); homeBtn.style.display = ''; stopReading(); const st = store.get(); let name = ''; try { name = localStorage.getItem('ntName') || ''; } catch (e) {}
   const rows = CATS.map(c => { const lv = c.levels.map((_, i) => { const lk = lockInfo(c.id, i, st), pct = st[c.id + i];
       return `<td class="ls-c">${lk ? '<span class="ls-lock">🔒</span>' : pct === undefined ? '<span class="ls-no">–</span>' : starHTML(starsFor(pct)) + `<br><small>${pct} %</small>`}</td>`; }).join('');
     const n = [0, 1, 2, 3].reduce((a, i) => a + (st[c.id + i + '_n'] || 0), 0), t = [0, 1, 2, 3].reduce((a, i) => a + (st[c.id + i + '_t'] || 0), 0);
@@ -1312,9 +1312,10 @@ function lernstand() { homeBtn.style.display = ''; stopReading(); const st = sto
 /* ---------- Ablauf ---------- */
 const app = $('#app'); const homeBtn = $('#homeBtn');
 /* ---------- Runde verlassen: Rückfrage bei der Zurück-Taste und bei den Knöpfen oben ---------- */
-let laeuft = false, stillZurueck = false, bilanz = null; // bilanz: offener Endbildschirm, solange man dort eine Aufgabe verbessert
+let laeuft = false, unterseite = false, stillZurueck = false, bilanz = null; // bilanz: offener Endbildschirm, solange man dort eine Aufgabe verbessert
 const inRunde = () => !!(history.state && history.state.runde);
 const merken = () => { if (!inRunde()) try { history.pushState({ runde: 1 }, ''); } catch (e) {} }; // zusätzlicher Schritt im Verlauf, den die Zurück-Taste verbraucht
+const unter = () => { unterseite = true; merken(); }; // Lernteil, Themenauswahl und «Mein Lernstand»: «Zurück» führt zur Themenseite
 const abbauen = () => { if (inRunde() && !stillZurueck) { stillZurueck = true; history.back(); setTimeout(() => { stillZurueck = false; }, 400); } };
 /* ---------- Zwischenstand: angefangene Runden ---------- */
 const zufall = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1337,31 +1338,36 @@ const sichern = () => { const a = abgleich(); if (a === 'voraus') return home();
 const angefangen = rid => { const x = pruefeRunde(rid); return !!x && x.r.per.length > 0; };
 const ANGEF = ' <span class="angefw">angefangen</span>';
 const anKnopf = (rid, name) => angefangen(rid) ? `<button class="btn light angef" data-an="${rid}">${name}${ANGEF}</button>` : '';
-// Angefangene Runde angetippt: erst jetzt «Weiter bei Frage …» und «Neu starten» zeigen; nochmals antippen schliesst wieder
-function wahl(b, rid, e) { if (e && e.detail > 1) return; const offen = b.nextElementSibling && b.nextElementSibling.matches('.weiterz');
-  app.querySelectorAll('.weiterz').forEach(w => w.remove()); app.querySelectorAll('[aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); if (offen) return;
-  const html = weiterHTML(rid); if (!html) return b.dataset.learn ? learn(b.dataset.learn) : oeffne(rid); // in einem anderen Tab schon abgeschlossen
-  b.insertAdjacentHTML('afterend', html); b.setAttribute('aria-expanded', 'true'); const w = b.nextElementSibling;
-  if (b.dataset.learn) { w.insertAdjacentHTML('beforeend', '<button class="btn light">📖 Zum Lernteil</button>'); w.lastElementChild.onclick = () => learn(b.dataset.learn); }
-  weiterKlick(); sperre(); w.scrollIntoView({ block: 'nearest' }); } // sperre: Der zweite Klick eines Doppelklicks trifft keinen der neuen Knöpfe
+// Angefangene Runde angetippt: kleines Pop-up mit «Weiter bei Frage …» und «Neu starten»
+let wahlZu = null; // schliesst das offene Pop-up; art: 'zurueck' = Zurück-Taste, 'weiter' = es folgt eine andere Ansicht
+function wahl(b, rid, e) { if (wahlZu || e && e.detail > 1) return; const x = pruefeRunde(rid), n = x ? x.r.per.length : 0, lern = b.dataset.learn;
+  if (!n) return lern ? learn(lern) : oeffne(rid); // in einem anderen Tab schon abgeschlossen
+  const c = CATS.find(c => rid.startsWith(c.id) && /^(_quiz|\d)$/.test(rid.slice(c.id.length))), li = +rid.slice(-1), start = homeBtn.style.display === 'none', ab = performance.now() + 500;
+  const d = document.createElement('dialog'); d.className = 'frage wahl'; d.setAttribute('aria-labelledby', 'wahlT');
+  d.innerHTML = `<button class="zu" aria-label="Schliessen">✕</button><h2 id="wahlT">${!c ? 'Standortbestimmung' : rid.endsWith('_quiz') ? 'Verständnisfragen' : `Stufe ${li + 1}: ${c.levels[li].t}`}</h2><p>${c ? c.title : 'Schon angefangen'}</p><div><button class="btn" id="wahlW" autofocus>${n < x.tasks.length ? 'Weiter bei Frage ' + (n + 1) : 'Zum Ergebnis'}</button><button class="btn light" id="wahlN">Neu starten</button>${lern ? '<button class="btn light" id="wahlL">📖 Zum Lernteil</button>' : ''}</div>`;
+  wahlZu = art => { wahlZu = null; d.close(); d.remove(); if (art === 'zurueck') { if (!start) merken(); } else if (art !== 'weiter' && start) abbauen(); };
+  const dann = fn => () => { wahlZu('weiter'); fn(); };
+  d.querySelector('.zu').onclick = () => wahlZu(); d.querySelector('#wahlW').onclick = dann(() => oeffne(rid)); d.querySelector('#wahlN').onclick = dann(() => oeffne(rid, true)); if (lern) d.querySelector('#wahlL').onclick = dann(() => learn(lern));
+  d.addEventListener('click', e => { if (performance.now() < ab) { e.stopPropagation(); e.preventDefault(); } }, true); // Der zweite Klick eines Doppelklicks löst nichts aus
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && wahlZu && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) wahlZu(); }); // daneben geklickt
+  d.oncancel = e => { e.preventDefault(); if (wahlZu) wahlZu(); }; d.onclose = () => { if (d.isConnected && wahlZu) wahlZu(); };
+  merken(); document.body.appendChild(d); d.showModal(); }
 const oderWahl = (b, rid, fn) => b.onclick = e => angefangen(rid) ? wahl(b, rid, e) : fn();
-const weiterHTML = rid => { const x = pruefeRunde(rid), n = x ? x.r.per.length : 0; return n ? '<div class="weiterz"><button class="btn" data-weiter="' + rid + '">' + (n < x.tasks.length ? 'Weiter bei Frage ' + (n + 1) : 'Zum Ergebnis') + '</button><button class="btn light" data-neu="' + rid + '">Neu starten</button></div>' : ''; };
 const oeffne = (rid, neu) => { stopReading(); if (rid === 'analysis') return neu ? analysisSetup(true) : runAnalysis(); if (rid.endsWith('_quiz')) return runQuiz(rid.slice(0, -5), neu); start(rid.slice(0, -1), +rid.slice(-1), neu); };
-const weiterKlick = () => { app.querySelectorAll('[data-weiter],[data-neu]').forEach(b => b.onclick = () => oeffne(b.dataset.weiter || b.dataset.neu, !!b.dataset.neu)); app.querySelectorAll('.btn[data-an]').forEach(b => b.onclick = e => wahl(b, b.dataset.an, e)); };
+const weiterKlick = () => app.querySelectorAll('.btn[data-an]').forEach(b => b.onclick = e => wahl(b, b.dataset.an, e));
 addEventListener('storage', e => { if (runde) { if (e.key === runde.key && abgleich() === 'voraus') home(); } else if (homeBtn.style.display === 'none' && String(e.key).startsWith(LSKEY)) { const y = scrollY; home(); scrollTo(0, y); } });
 addEventListener('pageshow', e => { if (e.persisted && runde && abgleich() === 'voraus') home(); });
-function rundeStart() { laeuft = true; bilanz = null; document.body.classList.add('runde'); merken(); }
+function rundeStart() { laeuft = true; unterseite = false; bilanz = null; document.body.classList.add('runde'); merken(); }
 function rundeEnde() { laeuft = false; bilanz = null; runde = null; werten = () => {}; document.body.classList.remove('runde'); }
 function frageVerlassen(ja) { if (document.querySelector('dialog.frage')) return; const d = document.createElement('dialog'); d.className = 'frage'; d.setAttribute('aria-labelledby', 'frageT');
   d.innerHTML = '<h2 id="frageT">Runde wirklich verlassen?</h2><p>Deine Antworten aus dieser Runde gehen verloren.</p><div><button class="btn light" id="weg">Verlassen</button><button class="btn" id="bleib" autofocus>Bleiben</button></div>';
   const zu = () => { d.close(); d.remove(); }, bleiben = () => { zu(); merken(); };
   d.querySelector('#bleib').onclick = bleiben; d.oncancel = e => { e.preventDefault(); bleiben(); }; d.querySelector('#weg').onclick = () => { zu(); ja(); };
   document.body.appendChild(d); d.showModal(); }
-addEventListener('popstate', () => { if (stillZurueck) { stillZurueck = false; if (laeuft) merken(); return; } if (inRunde()) return;
+addEventListener('popstate', () => { if (stillZurueck) { stillZurueck = false; if (laeuft || unterseite || wahlZu) merken(); return; } if (inRunde()) return; if (wahlZu) return wahlZu('zurueck');
   if (laeuft) return sicher() ? home() : frageVerlassen(home); if (bilanz) { const b = bilanz; merken(); return b(); } home(); });
 addEventListener('beforeunload', e => { if (laeuft && document.querySelector('dialog.frage')) { e.preventDefault(); e.returnValue = ''; } }); // nochmals «Zurück», während die Frage offen ist
 homeBtn.onclick = () => laeuft && !sicher() ? frageVerlassen(home) : home();
-if (inRunde()) history.replaceState(null, ''); // nach dem Neuladen gibt es keine Runde mehr
 history.scrollRestoration = 'manual'; // «Zurück» mit Rückfrage soll nicht an den Seitenanfang springen
 // Rückmeldung ganz zeigen, wenn sie unter dem Knopf oder unter dem Bildschirmrand liegt
 // Die Leiste mit dem Knopf haftet nur unten, wenn die Seite scrollt. Nie mit display:none oder :has() verstecken (Safari)
@@ -1382,7 +1388,7 @@ function lockInfo(cid, li, st) { const c = CATS.find(x => x.id === cid);
   if (li === 3 && (st[cid + '2'] || 0) < UNLOCK) return 'Schalte frei: Stufe 3 mit mind. 70 % (★★)';
   return ''; }
 let kopfT = 0; const kopfSperre = () => { const h = document.querySelector('header'); h.style.pointerEvents = 'none'; clearTimeout(kopfT); kopfT = setTimeout(() => { h.style.pointerEvents = ''; }, 600); }; // Doppelklick auf «Übersicht» trifft nicht «Alle Themen»
-function home() { sperre(); kopfSperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
+function home() { if (wahlZu) wahlZu('weiter'); unterseite = false; sperre(); kopfSperre(); rundeEnde(); abbauen(); homeBtn.style.display = 'none'; stopReading(); const st = store.get(); const an = st.analysis; const rec = an ? an.rec : [];
   const lsBtn = `<button class="btn light" id="ls">📄 Mein Lernstand</button>`;
   const banner = an ? `<div class="anbanner"><div><b>🎯 Deine Standortbestimmung vom ${an.date}</b><br>${an.rec.length ? 'Vorschlag: Beginne mit ' + an.rec.map(id => '<b>' + CATS.find(c => c.id === id).title + '</b>').join(', ') + '. Diese Themen sind unten mit ⭐ markiert.' : 'Du warst überall sehr gut – super!'}</div><div class="anbtns">${anKnopf('analysis', 'Standortbestimmung') || '<button class="btn light" id="an">Nochmals testen</button>'}${lsBtn}</div></div>`
     : `<div class="anbanner first"><div><b>🎯 Neu hier? Mach zuerst die Standortbestimmung!</b><br>${'Du wählst die Themen, die ihr schon behandelt habt, und bekommst je nach Anzahl Themen 10 bis 40 Aufgaben. Danach siehst du, wo du am besten mit Lernen anfängst.'}</div><div class="anbtns">${anKnopf('analysis', 'Standortbestimmung') || '<button class="btn" id="an">Standortbestimmung starten →</button>'}${lsBtn}</div></div>`;
@@ -1411,7 +1417,7 @@ function start(cid, li, neu) { const cat = CATS.find(c => c.id === cid); const l
     w.task.render(box.querySelector('#task'), (pp, mm) => { if (pp === mm) w.fixed = true; summary(); }); zeigeRueckmeldung(box); };
   runTasks(cid + li, neu, store.get()[cid + li + '_seen'] || [], head, (p1, t1, per, tasks) => { pts = p1; total = t1; anzahl = tasks.length;
     wrong = per.flatMap((x, i) => x[0] < x[1] ? [{ task: tasks[i], label: x[2], nr: i + 1, pts: x[0], max: x[1], fixed: false }] : []); finish(); }); }
-home();
+home(); // nach dem Neuladen gibt es keine Runde mehr: home() nimmt auch den zusätzlichen Schritt im Verlauf weg
 // Bilder im Lernteil antippen → gross anzeigen
 document.addEventListener('click', e => { const im = e.target.closest('.learnp img, .lfig img, .picbox img'); if (!im) return;
   const ov = document.createElement('div'); ov.className = 'zoomov'; ov.innerHTML = `<span class="zx">✕</span><img src="${im.src}" alt="">`;
