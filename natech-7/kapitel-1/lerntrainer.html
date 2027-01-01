@@ -14,7 +14,7 @@
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
 header{background:var(--brand);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
 header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
-header .sub{opacity:.85;font-size:14px}
+@media (max-width:640px){header{flex-wrap:wrap;padding:12px 16px;gap:10px}header h1{font-size:20px;line-height:1.25}header>div:first-child{flex:1 1 100%}}
 header button{margin-left:auto}
 main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
 button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 18px;font-weight:600}
@@ -225,7 +225,7 @@ dialog.frage div{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 dialog.wahl{width:min(360px,calc(100vw - 32px))}dialog.wahl h2{padding-right:36px;font-size:20px}dialog.wahl p{color:var(--muted);font-size:15px}dialog.wahl div{flex-direction:column}dialog.wahl .zu{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;background:none;color:var(--muted);font-size:20px}dialog.wahl .zu:hover{background:var(--brand-2)}
 </style>
 <header>
-  <div><h1>🔬 NT Lerntrainer</h1><div class="sub">Kapitel 1 – Naturwissenschaften erkunden</div></div>
+  <div><h1>🔬 Kapitel&nbsp;1 – Naturwissenschaften erkunden</h1></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto"><a class="btn ghost" href="https://lernarena.vercel.app/?set=nt-k1" target="_blank" rel="noopener" style="text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600">🎮 Lernspiele</a><a class="btn ghost" href="../../#7" style="text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600">← Alle Themen</a><button class="btn ghost" id="homeBtn" style="display:none">← Übersicht</button></div>
 </header>
 <main id="app"></main>
@@ -314,7 +314,7 @@ function gateNext(el, btn, list) { if (!list.length) { btn.style.display = ''; b
   inps[0].focus(); }
 const pc = (v, max) => (v / max * 100) + '%';
 const LP = /(^|\/)lehrperson\//.test(location.pathname), LSKEY = (LP ? 'lp_' : '') + 'ntLerntrainerV1'; // Lehrerversion unter /lehrperson/: alle Stufen offen
-if (LP) { lockInfo = () => ''; addEventListener('DOMContentLoaded', () => { const sub = document.querySelector('header .sub'); if (sub) sub.insertAdjacentHTML('afterend', '<div style="display:inline-block;margin-top:6px;background:#fff3bf;color:#7a5b00;border:1px solid #ffe066;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px">👩‍🏫 Lehrerversion – alle Stufen freigeschaltet</div>'); }); }
+if (LP) { lockInfo = () => ''; addEventListener('DOMContentLoaded', () => { const titel = document.querySelector('header h1'); if (titel) titel.insertAdjacentHTML('afterend', '<div style="display:inline-block;margin-top:6px;background:#fff3bf;color:#7a5b00;border:1px solid #ffe066;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px">👩‍🏫 Lehrerversion – alle Stufen freigeschaltet</div>'); }); }
 const store = { put(k, v) { try { const s = store.get(); s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } catch (e) {} }, get() { try { return JSON.parse(localStorage.getItem(LSKEY) || '{}'); } catch (e) { return {}; } },
   set(k, v) { try { const s = store.get(); if (!s[k] || v > s[k]) { s[k] = v; localStorage.setItem(LSKEY, JSON.stringify(s)); } } catch (e) {} } };
 const starsFor = p => p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
