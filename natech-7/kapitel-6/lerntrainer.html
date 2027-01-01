@@ -208,6 +208,7 @@ li.chunk{display:block}ol.plist li.chunk{display:list-item}
 .diagram .slot.typ input{field-sizing:content;width:auto;min-width:100%;max-width:240px}
 .slotliste .slot.typ input{width:100%;min-width:0}
 .slot,.shead,.scap,.scard,.card-s,.opt,.chip,.rvq,.lsmeta{overflow-wrap:anywhere;hyphens:auto}
+.learnp table th,.learnp table td{overflow-wrap:normal;hyphens:auto;hyphenate-limit-chars:10 4 4}@media (max-width:640px){.learnp .ltab th,.learnp .ltab td{padding:5px;font-size:13.5px}}
 .learnp img{cursor:zoom-in}
 @media (max-width:640px){.learnp table{display:block;overflow-x:auto;max-width:100%}.rv{flex-wrap:wrap}.rvq{flex:1 1 60%;min-width:0}#lsname{min-width:0;width:100%}}
 @media (max-width:480px){.sortgrid{grid-template-columns:minmax(0,1fr)!important}.scol{min-height:84px}}
@@ -293,7 +294,9 @@ function diagramHTML(D) { return `<div class="diagram" id="dia"${D.mh ? ` style=
 /* ---------- Aufgabentypen ---------- */
 // Jede Aufgabe: { render(el, done) } ; done(punkte, max)
 // Lange Namen im Beschriftungsfeld an einer sinnvollen Stelle trennen (weicher Trennstrich, nur sichtbar wenn nötig)
-const silben = s => String(s).replace(/([a-zäöüß]{2,})(nerven|system|organ|knöchelchen|sinnes|zellen|strahlen|mark|säule|fasern?|bündel|schnecke|muschel|muskel|bälkchen|gewebe|flüssigkeit|bläschen|flügel|gefässe|plättchen|kolben|brenner|lösung|leitung|regler|papier|trichter|regulierung|zunahme|abnahme|kegel|rohr)(?=$|[a-zäöüß ])/g, '$1\u00AD$2').replace(/(sinnes)(zellen)/gi, '$1\u00AD$2');
+const silben = s => String(s).replace(/([a-zäöüß]{2,})(nerven|system|organ|knöchelchen|sinnes|zellen|strahlen|mark|säule|fasern?|bündel|schnecke|muschel|muskel|bälkchen|gewebe|flüssigkeit|bläschen|flügel|gefässe|plättchen|kolben|brenner|lösung|leitung|regler|papier|trichter|regulierung|zunahme|abnahme|kegel|rohr)(?=$|[a-zäöüß ])/g, '$1\u00AD$2').replace(/(sinnes)(zellen)/gi, '$1\u00AD$2')
+  .replace(/(Geruchs|Licht)(sinnes)|(Gleich)(gewichts)|(Empfin)(dungs)|(Bewe)(gungs)|(Geschwin)(digkeits)|(Stoff)(gemisch)/g, (...m) => m.slice(1, 13).filter(Boolean).join('\u00AD')); // mehr Trennstellen: Wörter mit weichem Trennstrich trennt der Browser sonst nirgends mehr selbst
+const langeTrennen = s => String(s).replace(/\S{18,}/g, silben); // nur für die Anzeige, verglichen wird immer das Original
 function taskBoard(D, mode, opts = {}) { // mode: 'bank' | 'type'; falsche Felder werden markiert und müssen verbessert werden
   return { max: D.parts.filter(p => !p.given).length, k: mode + (opts.q || '') + D.parts.map(p => p.name + (p.given ? 1 : 0)), render(el, done) {
     const klein = matchMedia('(max-width:640px)').matches; // Handy: Nummern im Bild, Felder darunter
@@ -366,14 +369,14 @@ function taskName(D, part, mode) { // mode 'choose' | 'type'
     const finish = (r, yours) => { const ok = !!r; werten(ok ? 1 : 0, 1); const spell = r === 'close' ? [spellItem(yours, part.name, part.spellOk || andereWoerter(part.alt, part.name))] : [];
       el.querySelector('#fb').innerHTML = r === 'close' ? spellHTML(spell) : ok ? `<div class="fb ok">Richtig!</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(part.name)}</b></span></div>`;
       const b = el.querySelector('#nx'); b.onclick = () => done(ok ? 1 : 0, 1); gateNext(el, b, spell); };
-    if (mode === 'choose') { const o = el.querySelector('#opts'); shuffle([part.name, ...others]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
-      b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; o.querySelectorAll('.opt').forEach(x => { if (x.textContent === part.name) x.classList.add('ok'); }); if (n !== part.name) b.classList.add('no'); finish(n === part.name ? 'exact' : false); }; o.appendChild(b); }); }
+    if (mode === 'choose') { const o = el.querySelector('#opts'); shuffle([part.name, ...others]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.n = n; b.textContent = langeTrennen(n);
+      b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; o.querySelectorAll('.opt').forEach(x => { if (x.dataset.n === part.name) x.classList.add('ok'); }); if (n !== part.name) b.classList.add('no'); finish(n === part.name ? 'exact' : false); }; o.appendChild(b); }); }
     else { const inp = el.querySelector('#inp'); const go = () => { if (el.dataset.answered || !inp.value.trim()) return; el.dataset.answered = 1; inp.disabled = true; el.querySelector('#ok').disabled = true; finish(check(inp.value, part.name, part.alt), inp.value); };
       el.querySelector('#ok').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; setTimeout(() => inp.focus(), 50); } } }; }
 function taskMC(q, correct, wrong, opts = {}) { return { max: 1, k: q + correct, render(el, done) {
   el.innerHTML = `<div class="q">${q}</div>${opts.sub ? '<div class="hint">' + opts.sub + '</div>' : ''}<div class="opts" id="opts"></div><div id="fb"></div><div class="actions"><button class="btn" id="nx" style="display:none">Weiter →</button></div>`;
-  const o = el.querySelector('#opts'); shuffle([correct, ...wrong.slice(0, 3)]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n;
-    b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = n === correct; werten(ok ? 1 : 0, 1); o.querySelectorAll('.opt').forEach(x => { if (x.textContent === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
+  const o = el.querySelector('#opts'); shuffle([correct, ...wrong.slice(0, 3)]).forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.n = n; b.textContent = langeTrennen(n);
+    b.onclick = () => { if (el.dataset.answered) return; el.dataset.answered = 1; const ok = n === correct; werten(ok ? 1 : 0, 1); o.querySelectorAll('.opt').forEach(x => { if (x.dataset.n === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
       el.querySelector('#fb').innerHTML = ok ? `<div class="fb ok">Richtig!${opts.why ? '<span class="why">' + opts.why + '</span>' : ''}</div>` : `<div class="fb no">Leider falsch.<span class="why">Richtig ist: <b>${esc(correct)}</b>${opts.why ? '<br>' + opts.why : ''}</span></div>`;
       const nb = el.querySelector('#nx'); nb.style.display = ''; nb.onclick = () => done(ok ? 1 : 0, 1); nb.focus(); }; o.appendChild(b); }); } }; }
 function taskType(q, name, alts, opts = {}) { return { max: 1, k: 'typ ' + q + name, render(el, done) {
